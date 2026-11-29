@@ -287,14 +287,87 @@
     font-weight: 700;
   }
 
-  /* 8. Cabeçalho e navegação */
-  @keyframes radarPulso {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.35; }
+  /* 8. Cabeçalho, Letreiro Superior (Topline) e Animação da Logo */
+  .topline {
+    overflow: hidden;
+    position: relative;
   }
 
-  .topline span:first-child {
-    animation: radarPulso 2.2s infinite ease-in-out;
+  .ff-marquee-viewport {
+    width: 100%;
+    overflow: hidden;
+    mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+  }
+
+  .ff-marquee-track {
+    display: flex;
+    width: max-content;
+    animation: ffToplinePassando 26s linear infinite;
+  }
+
+  .topline:hover .ff-marquee-track {
+    animation-play-state: paused;
+  }
+
+  .ff-marquee-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 28px;
+    padding-right: 28px;
+    white-space: nowrap;
+  }
+
+  .ff-marquee-sep {
+    color: #FF9F1C;
+    font-weight: 800;
+    opacity: 0.85;
+  }
+
+  @keyframes ffToplinePassando {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  /* Animação contínua e interativa da Logo (Mira + Brilho no FF) */
+  @keyframes ffLogoMiraGiro {
+    0% { transform: rotate(0deg) scale(1); }
+    50% { transform: rotate(180deg) scale(1.06); }
+    100% { transform: rotate(360deg) scale(1); }
+  }
+
+  @keyframes ffLogoBrilhoFF {
+    0%, 100% {
+      text-shadow: 0 0 0 rgba(255, 159, 28, 0);
+      filter: brightness(1);
+    }
+    50% {
+      text-shadow: 0 0 12px rgba(255, 159, 28, 0.65);
+      filter: brightness(1.15);
+    }
+  }
+
+  .brand svg,
+  .site-header a[href="/"] svg,
+  .site-footer a[href="/"] svg {
+    transform-origin: center;
+    animation: ffLogoMiraGiro 14s linear infinite;
+    transition: filter 0.25s ease;
+  }
+
+  .brand:hover svg,
+  .site-header a[href="/"]:hover svg,
+  .site-footer a[href="/"]:hover svg {
+    animation-duration: 3s;
+    filter: drop-shadow(0 0 8px rgba(255, 159, 28, 0.85));
+  }
+
+  .brand strong em,
+  .brand strong span,
+  .site-header a[href="/"] strong em,
+  .site-header a[href="/"] strong span {
+    display: inline-block;
+    animation: ffLogoBrilhoFF 3.2s ease-in-out infinite;
   }
 
   .site-header {
@@ -775,6 +848,39 @@
     }
 
     function iniciarAnimacoesArsenal() {
+      // 0. Transforma a barra superior (topline) em letreiro tático passando continuamente
+      const topline = document.querySelector(".topline");
+      if (topline && !topline.dataset.marqueeIniciado) {
+        topline.dataset.marqueeIniciado = "true";
+        const textosOriginais = Array.from(topline.querySelectorAll("span"))
+          .map((s) => s.textContent.replace(/^[•▪■\s]+/, "").trim())
+          .filter(Boolean);
+
+        const frases = textosOriginais.length > 0
+          ? textosOriginais
+          : ["SEU LOADOUT. SUAS REGRAS.", "UNIVERSO FREE FIRE / LOJA CONCEITO"];
+
+        const extras = [
+          "53+ ARMAS CATALOGADAS NO ARSENAL",
+          "PRESSIONE [ / ] PARA PESQUISAR RÁPIDO",
+          "MONTE SEU LOADOUT PARA O BOOYAH"
+        ];
+
+        const todasFrases = [...frases, ...extras];
+        const conteudoGrupo = todasFrases
+          .map((txt) => `<span>${txt}</span><span class="ff-marquee-sep">✦</span>`)
+          .join("");
+
+        topline.innerHTML = `
+          <div class="ff-marquee-viewport">
+            <div class="ff-marquee-track">
+              <div class="ff-marquee-group">${conteudoGrupo}</div>
+              <div class="ff-marquee-group" aria-hidden="true">${conteudoGrupo}</div>
+            </div>
+          </div>
+        `;
+      }
+
       // 1. Sistema de Notificação Tática (Toast)
       const toastEl = document.getElementById("ff-toast");
       let toastTimer = null;

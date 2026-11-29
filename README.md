@@ -1,56 +1,48 @@
-# Arsenal FF — Projeto acadêmico Django
+<div align="center">
 
-Loja conceito de **itens virtuais fictícios de Free Fire**. Não realiza venda de armas reais, pagamentos nem envio de WhatsApp. Sem afiliação à Garena.
+# ARSENAL FF
+**Um arsenal de possibilidades. Uma só missão: vencer.**
 
-## Requisitos
-Python 3.10 ou superior e pip. Projeto testado com Django 5.2 e SQLite.
+![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![Django](https://img.shields.io/badge/Django-5.2-092E20?style=for-the-badge&logo=django&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
+![Status](https://img.shields.io/badge/Status-Conclu%C3%ADdo-FF9F1C?style=for-the-badge)
 
-## Instalação
-Extraia o ZIP. A pasta `loja-django/` contém `manage.py`, `config/` e `loja/`. Se já tem o diretório acadêmico, faça backup e substitua `config/` e `loja/`, copiando também `manage.py` e `requirements.txt`. Não sobrescreva um banco com dados pessoais; o comando de catálogo atualiza pelo nome.
+</div>
 
+Loja virtual acadêmica desenvolvida em **Python** e **Django**, inspirada no universo de **Free Fire**. O sistema simula um e-commerce completo com catálogo de 53 armamentos fictícios distribuídos em 9 categorias, autenticação em duas etapas via e-mail, carrinho persistente em sessão, comprovantes de compra em HTML e painel administrativo próprio.
+
+> **Aviso Legal:** Projeto estritamente acadêmico. Não realiza venda de armas reais, transações financeiras nem envio automático de mensagens via WhatsApp. Sem vínculo ou afiliação à Garena.
+
+---
+
+## Principais Funcionalidades
+
+* **Catálogo Completo (53 Armas em 9 Categorias):** Fuzis de Assalto, Submetralhadoras, Espingardas, Rifles de Precisão, Metralhadoras, Pistolas, Armas Brancas, Lançadores e Arremessáveis.
+* **Busca Inteligente & Recomendações:** Pesquisa insensível a acentos por nome, categoria ou descrição, além de sugestão automática de armamentos relacionados.
+* **Cadastro com Verificação em Duas Etapas (`/cadastro/confirmar/`):** Envio de código de 6 dígitos por e-mail com trava anti-spam de 7 segundos antes da ativação da conta.
+* **Carrinho & Checkout com Comprovante Automático:** Cálculo de preços validado diretamente no servidor e envio automático do recibo formatado em HTML para o e-mail da conta logada.
+* **Gestão Administrativa Separada:** Fluxos independentes para clientes (`/entrar/`) e administradores (`/painel/entrar/` e `/admin/`).
+
+---
+
+## Rotas Principais
+
+| Rota | Acesso | Descrição |
+| :--- | :--- | :--- |
+| `/` | Público | Vitrine principal com destaques e filtros por categoria |
+| `/cadastro/` | Público | Criação de conta de operador |
+| `/cadastro/confirmar/` | Sessão | Validação do código de 6 dígitos enviado por e-mail |
+| `/entrar/` | Público | Login de clientes |
+| `/carrinho/` | Público | Resumo do loadout e finalização do pedido |
+| `/painel/entrar/` | Restrito | Autenticação exclusiva para administradores da loja |
+| `/admin/` | Superuser | Painel nativo do Django para gestão completa do banco |
+
+---
+
+## Instalação e Execução Local
+
+### 1. Clone o repositório
 ```bash
-cd loja-django
-python -m venv .venv
-```
-
-Ative no Windows: `.venv\Scripts\activate`. No macOS/Linux: `source .venv/bin/activate`.
-
-```bash
-python -m pip install -r requirements.txt
-python manage.py makemigrations loja
-python manage.py migrate
-python manage.py popular_catalogo
-python manage.py createsuperuser
-python manage.py runserver
-```
-
-Abra http://127.0.0.1:8000/ e http://127.0.0.1:8000/admin/. Defina seu próprio usuário e senha com `createsuperuser`; não há credenciais padrão.
-
-## Banco e repetição do catálogo
-O `db.sqlite3` será criado automaticamente com `migrate`; não é distribuído com contas ou sessões. A migração inicial está incluída: `makemigrations` pode informar que não há mudanças, o que é normal. `popular_catalogo` usa `update_or_create` e pode ser executado repetidamente sem duplicação. Atenção: executar o comando novamente restaura os preços e atributos do briefing, inclusive alterações feitas no admin.
-
-## Organização
-- `config/`: configuração, URLs raiz, entradas WSGI/ASGI.
-- `loja/models.py`: produto com campos técnicos e preços.
-- `loja/views.py`: catálogo, pesquisa sem acentos, detalhe e carrinho na sessão.
-- `loja/urls.py`: namespace `loja` e URLs nomeadas.
-- `loja/admin.py`: `admin.site.register(Produto)`.
-- `loja/templates/loja/`: páginas semânticas comentadas, partials e CSRF em POST.
-- `loja/static/loja/css/estilo.css`: CSS puro externo e adaptável ao celular.
-- `loja/static/loja/img/`: nove capas ilustradas originais, destaque e favicon.
-- `loja/management/commands/popular_catalogo.py`: 53 produtos.
-
-As ilustrações identificam categorias, não cada modelo individual. As barras de 0 a 100 e dicas são dados ilustrativos acadêmicos, não estatísticas oficiais. Carregador é representado na escala técnica solicitada de 0 a 100.
-
-## Testes
-```bash
-python manage.py test loja
-python manage.py check
-```
-
-Testes verificam 53 produtos, nove categorias, cinco destaques, preços, busca por nome/categoria/descrição, idempotência, intervalo dos atributos, recomendação, sessão, CSRF, contato e carrinho vazio após finalizar.
-
-## Segurança
-Todos os endpoints de alteração são POST com CSRF. Os contatos permanecem apenas na sessão do visitante e não são enviados. O preço é lido no servidor a partir do banco. A chave de desenvolvimento é gerada localmente em `.local-secret-key`, fora do ZIP. Para produção, defina `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=0`, `DJANGO_ALLOWED_HOSTS`, use HTTPS, cookies seguros e um servidor adequado; `runserver` é somente desenvolvimento.
-
-A prévia Lovable é uma demonstração em React; o projeto entregue aqui executa a arquitetura Python/Django/SQLite solicitada, localmente.
+git clone [https://github.com/Guilherme-Gabriel-Silva-Ventura-Leite/arsenal-ff.git](https://github.com/Guilherme-Gabriel-Silva-Ventura-Leite/arsenal-ff.git)
+cd arsenal-ff

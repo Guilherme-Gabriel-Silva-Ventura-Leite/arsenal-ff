@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Pedido Confirmado — Arsenal FF</title>
+</head>
+<body style="margin:0; padding:0; background-color:#070B14; font-family:Arial, Helvetica, sans-serif; color:#E2E8F0;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#070B14; padding:36px 16px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:540px; background-color:#0D1322; border:1px solid #1E293B; border-top:4px solid #FF9F1C; border-radius:12px; overflow:hidden;">
+          
+          <!-- Cabeçalho -->
+          <tr>
+            <td style="padding:26px 32px 18px; border-bottom:1px solid #1E293B;">
+              <div style="font-size:11px; font-weight:700; letter-spacing:2px; color:#FF9F1C; text-transform:uppercase; margin-bottom:6px;">
+                — PEDIDO CONFIRMADO • {{ pedido.codigo }}
+              </div>
+              <div style="font-size:22px; font-weight:800; letter-spacing:1px; color:#FFFFFF;">
+                ARSENAL <span style="color:#FF9F1C;">FF</span>
+              </div>
+            </td>
+          </tr>
+
+          <!-- Mensagem principal -->
+          <tr>
+            <td style="padding:28px 32px;">
+              <h1 style="margin:0 0 12px; font-size:20px; font-weight:800; color:#FFFFFF;">
+                Compra realizada com sucesso, {{ pedido.nome }}!
+              </h1>
+              <p style="margin:0 0 22px; font-size:14px; line-height:1.6; color:#CBD5E1;">
+                Seu pedido <strong style="color:#FF9F1C;">{{ pedido.codigo }}</strong> foi registrado em nosso sistema. Confira abaixo o resumo do seu loadout:
+              </p>
+
+              <!-- Lista de itens -->
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#070B14; border:1px solid #1E293B; border-radius:8px; margin-bottom:20px;">
+                <tr>
+                  <td style="padding:12px 16px; border-bottom:1px solid #1E293B; font-size:11px; font-weight:700; color:#94A3B8; text-transform:uppercase; letter-spacing:0.8px;">
+                    Armamento
+                  </td>
+                  <td align="right" style="padding:12px 16px; border-bottom:1px solid #1E293B; font-size:11px; font-weight:700; color:#94A3B8; text-transform:uppercase; letter-spacing:0.8px;">
+                    Subtotal
+                  </td>
+                </tr>
+                {% for item in pedido.itens %}
+                <tr>
+                  <td style="padding:12px 16px; border-bottom:1px solid #141C2F; font-size:14px; color:#FFFFFF;">
+                    <strong>{{ item.quantidade }}x</strong> {{ item.nome }}
+                  </td>
+                  <td align="right" style="padding:12px 16px; border-bottom:1px solid #141C2F; font-size:14px; color:#CBD5E1;">
+                    R$ {{ item.subtotal }}
+                  </td>
+                </tr>
+                {% endfor %}
+                <tr>
+                  <td style="padding:14px 16px; font-size:14px; font-weight:800; color:#FFFFFF;">
+                    TOTAL DO PEDIDO
+                  </td>
+                  <td align="right" style="padding:14px 16px; font-size:16px; font-weight:800; color:#FF9F1C;">
+                    R$ {{ pedido.total }}
+                  </td>
+                </tr>
+              </table>
+
+              <p style="margin:0; font-size:13px; line-height:1.5; color:#94A3B8;">
+                Contato registrado para entrega: <strong style="color:#E2E8F0;">{{ pedido.whatsapp }}</strong>
+              </p>
+            </td>
+          </tr>
+
+          <!-- Rodapé -->
+          <tr>
+            <td style="padding:16px 32px; background-color:#090E1A; border-top:1px solid #1E293B; font-size:11px; color:#64748B; text-align:center;">
+              Arsenal FF • Armas para vencer a partida • Comprovante automático
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

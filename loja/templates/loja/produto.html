@@ -1,0 +1,360 @@
+{% load static %}
+{% include "loja/_header.html" with titulo=produto.nome %}
+
+<div class="shell page-content"><div class="breadcrumb"><a href="{% url 'loja:index' %}">Início</a> → <a href="{% url 'loja:catalogo' %}">Catálogo</a> → {{ produto.nome }}</div><div class="product-layout"><div class="product-visual"><span class="eyebrow">ARSENAL FF / {{ produto.id }}</span><img src="{% static produto.imagem %}" alt="Ilustração de {{ produto.get_subcategoria_display }}"><div class="product-visual-bottom">{{ produto.get_subcategoria_display }} · ILUSTRAÇÃO DA CATEGORIA</div></div><div class="product-info"><span class="category-badge">{{ produto.get_subcategoria_display }}</span><h1>{{ produto.nome }}</h1><p class="product-description">{{ produto.descricao }}</p><div class="product-price"><small>INVISTA NO SEU LOADOUT</small><strong>R$ {{ produto.preco|floatformat:2 }}</strong></div>
+<!-- O token CSRF impede alterações do carrinho por páginas de terceiros. -->
+<form class="product-purchase" method="post" action="{% url 'loja:adicionar' produto.id %}">{% csrf_token %}<label class="sr-only" for="quantidade">Quantidade</label><input id="quantidade" name="quantidade" type="number" min="1" value="1" required><button class="btn btn-purchase" type="submit">Adicionar ao carrinho →</button></form><p class="virtual-note">Item virtual fictício · Projeto acadêmico · Sem cobrança real</p><div class="technical-facts"><div><small>DISTÂNCIA IDEAL</small><strong>{{ produto.distancia_ideal }}</strong></div><div><small>TIPO DE MUNIÇÃO</small><strong>{{ produto.tipo_municao }}</strong></div></div></div></div><div class="technical-layout"><section><div class="section-title"><span class="eyebrow">— CONHEÇA SUA ARMA</span><h2>FICHA TÉCNICA</h2></div><div class="stat-bars">{% for nome, valor in produto.atributos %}<div class="stat-row"><span>{{ nome }}</span><progress max="100" value="{{ valor }}" aria-label="{{ nome }}"></progress><strong>{{ valor }}<small>/100</small></strong></div>{% endfor %}</div><p class="virtual-note">Atributos ilustrativos para fins acadêmicos; não são os valores oficiais do jogo.</p></section><aside class="tactical-tip"><span class="eyebrow">DICA TÁTICA</span><h3>JOGUE COM VANTAGEM.</h3><p>{{ produto.dica_tatica }}</p></aside></div>
+<!-- A view exclui o item atual e limita a recomendação a quatro produtos. -->
+{% if parecidas %}<section class="section similar-section"><div class="section-title"><span class="eyebrow">— COMPLETE SEU LOADOUT</span><h2>ARMAS PARECIDAS</h2></div><div class="catalog-grid">{% for produto in parecidas %}{% include 'loja/_card.html' %}{% endfor %}</div></section>{% endif %}</div>
+
+{% include "loja/_footer.html" %}
+
+<body>
+    <style>
+  /* =========================================================
+     ANIMAÇÕES E EFEITOS VISUAIS - ARSENAL FF
+     ========================================================= */
+
+  /* 1. Indicador pulsante na barra superior */
+  @keyframes radarPulso {
+    0%, 100% { opacity: 1; text-shadow: 0 0 8px #FF9F1C; }
+    50% { opacity: 0.35; text-shadow: none; }
+  }
+
+  .topline span:first-child {
+    animation: radarPulso 2s infinite ease-in-out;
+  }
+
+  /* 2. Cabeçalho com vidro fosco e sombra ao rolar */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    transition: box-shadow 0.3s ease;
+  }
+
+  .site-header.rolando {
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+  }
+
+  /* 3. Cards 3D com holofote azul seguindo o ponteiro */
+  .weapon-card {
+    position: relative;
+    overflow: hidden;
+    transform-style: preserve-3d;
+    will-change: transform;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.3s ease,
+                border-color 0.3s ease !important;
+  }
+
+  .weapon-card.movendo {
+    transition: box-shadow 0.2s ease, border-color 0.2s ease !important;
+  }
+
+  .weapon-card:hover {
+    border-color: #1E5BFF !important;
+    box-shadow: 0 14px 34px rgba(30, 91, 255, 0.32), 0 0 14px rgba(255, 159, 28, 0.22) !important;
+  }
+
+  .weapon-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      260px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+      rgba(30, 91, 255, 0.26),
+      rgba(255, 159, 28, 0.08) 45%,
+      transparent 75%
+    );
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .weapon-card:hover::after {
+    opacity: 1;
+  }
+
+  .weapon-card img {
+    transition: transform 0.35s ease;
+  }
+
+  .weapon-card:hover img {
+    transform: scale(1.06);
+  }
+
+  .weapon-card .weapon-category {
+    transition: background-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .weapon-card:hover .weapon-category {
+    background-color: #1E5BFF;
+    color: #FFFFFF;
+    box-shadow: 0 0 12px rgba(30, 91, 255, 0.7);
+  }
+
+  .weapon-card-bottom span {
+    display: inline-block;
+    transition: transform 0.25s ease, color 0.25s ease;
+  }
+
+  .weapon-card:hover .weapon-card-bottom span {
+    color: #FF9F1C;
+    transform: translate(3px, -2px);
+  }
+
+  /* 4. Destaque interativo na vitrine da arma e na Dica Tática (produto.html) */
+  .product-visual,
+  .tactical-tip,
+  .technical-facts > div {
+    transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+  }
+
+  .product-visual:hover {
+    box-shadow: 0 16px 38px rgba(30, 91, 255, 0.25);
+    border-color: #1E5BFF;
+  }
+
+  .tactical-tip:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 28px rgba(255, 159, 28, 0.16);
+  }
+
+  .technical-facts > div:hover {
+    transform: translateY(-2px);
+    border-color: #1E5BFF;
+  }
+
+  /* 5. Botões e contador pulsante do carrinho */
+  .btn-purchase {
+    transition: transform 0.2s ease, box-shadow 0.25s ease, filter 0.2s ease;
+  }
+
+  .btn-purchase:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 22px rgba(255, 159, 28, 0.45);
+    filter: brightness(1.06);
+  }
+
+  .btn-purchase:active {
+    transform: scale(0.97);
+  }
+
+  @keyframes pulsoCarrinho {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.18); box-shadow: 0 0 10px rgba(255, 159, 28, 0.75); }
+  }
+
+  .cart-count.tem-itens {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    animation: pulsoCarrinho 2s infinite ease-in-out;
+  }
+
+  /* 6. Entrada suave ao rolar a página */
+  .ff-revelar {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.55s ease, transform 0.55s ease;
+  }
+
+  .ff-revelar.visivel {
+    opacity: 1;
+    transform: translateY(0);
+  }
+</style>
+
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    // 1. Sombra no cabeçalho ao rolar a página
+    const header = document.querySelector(".site-header");
+    if (header) {
+      window.addEventListener("scroll", () => {
+        header.classList.toggle("rolando", window.scrollY > 15);
+      });
+    }
+
+    // 2. Pulso no contador do carrinho quando houver itens
+    const contadorCarrinho = document.querySelector(".cart-count");
+    if (contadorCarrinho && parseInt(contadorCarrinho.textContent.trim(), 10) > 0) {
+      contadorCarrinho.classList.add("tem-itens");
+    }
+
+    // 3. Animação sincronizada das barras <progress> e números (0 -> valor) na Ficha Técnica
+    const linhasAtributos = document.querySelectorAll(".stat-row");
+    const dadosAtributos = [];
+
+    linhasAtributos.forEach((linha) => {
+      const barra = linha.querySelector("progress");
+      const numeroBox = linha.querySelector("strong");
+      if (!barra || !numeroBox) return;
+
+      const valorFinal = parseFloat(barra.getAttribute("value")) || 0;
+      const noTexto = numeroBox.firstChild;
+
+      // Zera a barra e o número antes de iniciar a animação
+      barra.value = 0;
+      if (noTexto && noTexto.nodeType === Node.TEXT_NODE) {
+        noTexto.nodeValue = "0";
+      }
+
+      dadosAtributos.push({ barra, noTexto, valorFinal });
+    });
+
+    function animarFichaTecnica() {
+      const duracao = 1200; // 1.2 segundos
+      const inicio = performance.now();
+
+      function quadro(agora) {
+        const progresso = Math.min((agora - inicio) / duracao, 1);
+        // Curva suave que desacelera perto do valor final
+        const curva = 1 - Math.pow(1 - progresso, 4);
+
+        dadosAtributos.forEach(({ barra, noTexto, valorFinal }) => {
+          const atual = valorFinal * curva;
+          barra.value = atual;
+          if (noTexto && noTexto.nodeType === Node.TEXT_NODE) {
+            noTexto.nodeValue = Math.round(atual).toString();
+          }
+        });
+
+        if (progresso < 1) {
+          requestAnimationFrame(quadro);
+        } else {
+          // Garante os valores exatos no encerramento
+          dadosAtributos.forEach(({ barra, noTexto, valorFinal }) => {
+            barra.value = valorFinal;
+            if (noTexto && noTexto.nodeType === Node.TEXT_NODE) {
+              noTexto.nodeValue = valorFinal.toString();
+            }
+          });
+        }
+      }
+
+      requestAnimationFrame(quadro);
+    }
+
+    // Dispara a Ficha Técnica quando ela entra na área visível da tela
+    const blocoStats = document.querySelector(".stat-bars");
+    if (blocoStats && dadosAtributos.length > 0) {
+      let jaAnimouStats = false;
+      const obsStats = new IntersectionObserver(
+        (entradas) => {
+          if (entradas[0].isIntersecting && !jaAnimouStats) {
+            jaAnimouStats = true;
+            animarFichaTecnica();
+            obsStats.disconnect();
+          }
+        },
+        { threshold: 0.15 }
+      );
+      obsStats.observe(blocoStats);
+    }
+
+    // 4. Animação de números subindo nas métricas da página inicial (ex.: 53, 9, 2.4k+, 99.9%)
+    function animarMetrica(el, duracao = 1200) {
+      if (el.dataset.animado === "true") return;
+      el.dataset.animado = "true";
+
+      const noTexto = el.firstChild;
+      if (!noTexto || noTexto.nodeType !== Node.TEXT_NODE) return;
+
+      const original = noTexto.nodeValue;
+      const match = original.match(/(\d+(?:[.,]\d+)?)/);
+      if (!match) return;
+
+      const numStr = match[1];
+      const usaVirgula = numStr.includes(",");
+      const decimais = (numStr.split(/[.,]/)[1] || "").length;
+      const alvo = parseFloat(numStr.replace(",", "."));
+      if (isNaN(alvo) || alvo <= 0) return;
+
+      const inicio = performance.now();
+      function tick(agora) {
+        const p = Math.min((agora - inicio) / duracao, 1);
+        const curva = 1 - Math.pow(1 - p, 4);
+        const val = alvo * curva;
+        let fmt = decimais > 0 ? val.toFixed(decimais) : Math.round(val).toString();
+        if (usaVirgula) fmt = fmt.replace(".", ",");
+        noTexto.nodeValue = original.replace(numStr, fmt);
+
+        if (p < 1) requestAnimationFrame(tick);
+        else noTexto.nodeValue = original;
+      }
+      requestAnimationFrame(tick);
+    }
+
+    const metricas = [];
+    document.querySelectorAll("main strong, main b").forEach((el) => {
+      if (el.closest(".weapon-card, .stat-row, .product-price")) return;
+      if (/^[+]?\d+(?:[.,]\d+)?\s*(?:k\+|k|\+|%|\/\d+)?$/i.test(el.textContent.trim())) {
+        metricas.push(el);
+      }
+    });
+
+    // 5. Efeito 3D + holofote nos cards de armas (.weapon-card)
+    const cards = document.querySelectorAll(".weapon-card");
+    cards.forEach((card, indice) => {
+      card.classList.add("ff-revelar");
+      card.style.transitionDelay = `${(indice % 5) * 65}ms`;
+
+      card.addEventListener("mouseenter", () => {
+        card.style.transitionDelay = "0ms";
+        card.classList.add("movendo");
+      });
+
+      card.addEventListener("mousemove", (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        card.style.setProperty("--mouse-x", `${x}px`);
+        card.style.setProperty("--mouse-y", `${y}px`);
+
+        const rotateX = ((y / rect.height) - 0.5) * -10;
+        const rotateY = ((x / rect.width) - 0.5) * 10;
+
+        card.style.transform = `perspective(750px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-5px)`;
+      });
+
+      card.addEventListener("mouseleave", () => {
+        card.classList.remove("movendo");
+        card.style.transform = "perspective(750px) rotateX(0deg) rotateY(0deg) translateY(0)";
+      });
+    });
+
+    // 6. Observador para revelar os cards e disparar as métricas ao rolar
+    const observadorGeral = new IntersectionObserver(
+      (entradas) => {
+        entradas.forEach((entrada) => {
+          if (!entrada.isIntersecting) return;
+          const alvo = entrada.target;
+
+          if (alvo.classList.contains("ff-revelar")) {
+            alvo.classList.add("visivel");
+          }
+          if (alvo.dataset.metrica === "true") {
+            animarMetrica(alvo);
+          }
+          observadorGeral.unobserve(alvo);
+        });
+      },
+      { threshold: 0.1 }
+    );
+
+    document.querySelectorAll(".ff-revelar").forEach((el) => observadorGeral.observe(el));
+    metricas.forEach((m) => {
+      m.dataset.metrica = "true";
+      observadorGeral.observe(m);
+    });
+  });
+</script>
+
+<button type="submit" class="btn btn-purchase">🛒 Adicionar ao carrinho</button>
+
+</body>

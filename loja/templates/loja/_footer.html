@@ -1,0 +1,1814 @@
+</main>
+
+<!-- Barra de progresso de rolagem no topo da tela -->
+<div id="ff-scroll-progress" aria-hidden="true"></div>
+
+<!-- Notificação flutuante tática (Toast) -->
+<div id="ff-toast" role="status" aria-live="polite"></div>
+
+<!-- Botão flutuante para voltar ao topo -->
+<button id="ff-btn-topo" type="button" title="Voltar ao topo" aria-label="Voltar ao topo">↑</button>
+
+<footer class="site-footer">
+  <div class="shell footer-inner">
+    <a href="{% url 'loja:index' %}">{% include 'loja/_logo.html' %}</a>
+    <p>Um arsenal de possibilidades. Uma só missão: vencer.</p>
+    <span>PROJETO ACADÊMICO · ITENS VIRTUAIS FICTÍCIOS · ATALHO: PRESSIONE [ / ] PARA BUSCAR</span>
+  </div>
+  <div class="shell footer-bottom">
+    <span>© 2026 Arsenal FF. Loja conceito, sem compras reais.</span>
+    <span>Desenvolvido por Guilherme Leite · Não afiliada à Garena ou ao Free Fire.</span>
+  </div>
+</footer>
+
+<style>
+  /* =========================================================
+     SISTEMA COMPLETO DE USABILIDADE E EFEITOS - ARSENAL FF
+     ========================================================= */
+
+  /* 1. Barra de progresso de rolagem no topo */
+  #ff-scroll-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 0%;
+    height: 3px;
+    background: linear-gradient(90deg, #1E5BFF, #FF9F1C);
+    z-index: 9999;
+    pointer-events: none;
+    transition: width 0.08s linear;
+  }
+
+  /* 2. Notificação flutuante tática (Toast) */
+  #ff-toast {
+    position: fixed;
+    left: 24px;
+    bottom: 24px;
+    padding: 11px 16px;
+    background: rgba(13, 19, 34, 0.96);
+    border: 1px solid rgba(30, 91, 255, 0.45);
+    border-left: 4px solid #FF9F1C;
+    border-radius: 6px;
+    color: #FFFFFF;
+    font-size: 0.86rem;
+    font-weight: 600;
+    z-index: 9998;
+    opacity: 0;
+    transform: translateY(14px);
+    pointer-events: none;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+
+  #ff-toast.visivel {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* 3. Botão flutuante Voltar ao Topo */
+  #ff-btn-topo {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    background: rgba(13, 19, 34, 0.92);
+    border: 1px solid rgba(30, 91, 255, 0.4);
+    color: #FFFFFF;
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    z-index: 950;
+    opacity: 0;
+    transform: translateY(14px);
+    pointer-events: none;
+    backdrop-filter: blur(8px);
+    transition: opacity 0.25s ease, transform 0.25s ease, border-color 0.2s ease, background-color 0.2s ease;
+  }
+
+  #ff-btn-topo.visivel {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  #ff-btn-topo:hover {
+    border-color: #FF9F1C;
+    background: #1E5BFF;
+  }
+
+  /* 4. Ordenação rápida e filtro por categoria no Catálogo */
+  .ff-quick-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    margin: 14px 0 18px;
+  }
+
+  .ff-quick-select {
+    padding: 8px 12px;
+    background: #0D1322;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 6px;
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+
+  .ff-quick-select:focus {
+    outline: none;
+    border-color: #1E5BFF;
+  }
+
+  .ff-quick-counter {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 0.8rem;
+    color: #9AA5B8;
+  }
+
+  .ff-quick-filter-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 5px;
+    background: rgba(30, 91, 255, 0.16);
+    border: 1px solid rgba(30, 91, 255, 0.45);
+    color: #93B4FF;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
+  .ff-quick-clear-cat {
+    background: transparent;
+    border: none;
+    color: #FF9F1C;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 0 2px;
+  }
+
+  .ff-quick-clear-cat:hover {
+    text-decoration: underline;
+  }
+
+  .ff-cat-link-ativo {
+    border-color: #FF9F1C !important;
+    background: rgba(30, 91, 255, 0.22) !important;
+    color: #FFFFFF !important;
+  }
+
+  .ff-unified-grid {
+    margin-bottom: 28px;
+  }
+
+  /* 5. Botão de Compra Rápida (+ Carrinho) no Card */
+  .ff-quick-add-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 5;
+    padding: 5px 10px;
+    border-radius: 5px;
+    background: rgba(7, 11, 20, 0.88);
+    border: 1px solid rgba(255, 159, 28, 0.5);
+    color: #FF9F1C;
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    backdrop-filter: blur(6px);
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .ff-quick-add-btn:hover {
+    background: #FF9F1C;
+    color: #070B14;
+  }
+
+  /* 6. Atalhos de Quantidade na página do produto (1x, 3x, 5x) */
+  .ff-qty-presets {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+
+  .ff-qty-presets span {
+    font-size: 0.78rem;
+    color: #9AA5B8;
+    margin-right: 2px;
+  }
+
+  .ff-qty-chip {
+    padding: 4px 10px;
+    border-radius: 5px;
+    background: #0D1322;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #CBD5E1;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.2s ease, color 0.2s ease;
+  }
+
+  .ff-qty-chip:hover {
+    border-color: #FF9F1C;
+    color: #FF9F1C;
+  }
+
+  /* 7. Barra de Armas Vistas Recentemente */
+  .ff-recent-bar {
+    margin-top: 28px;
+    padding: 16px 18px;
+    background: #0D1322;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+  }
+
+  .ff-recent-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: #9AA5B8;
+  }
+
+  .ff-recent-clear {
+    background: transparent;
+    border: none;
+    color: #7D889C;
+    font-size: 0.75rem;
+    cursor: pointer;
+  }
+
+  .ff-recent-clear:hover {
+    color: #FF9F1C;
+  }
+
+  .ff-recent-list {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .ff-recent-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    background: #070B14;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 6px;
+    font-size: 0.84rem;
+    color: #E2E8F0;
+    transition: border-color 0.2s ease;
+  }
+
+  .ff-recent-item:hover {
+    border-color: #1E5BFF;
+  }
+
+  .ff-recent-item small {
+    color: #FF9F1C;
+    font-weight: 700;
+  }
+
+  /* 8. Cabeçalho e navegação */
+  @keyframes radarPulso {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+
+  .topline span:first-child {
+    animation: radarPulso 2.2s infinite ease-in-out;
+  }
+
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    transition: box-shadow 0.3s ease;
+  }
+
+  .site-header.rolando {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+  }
+
+  .main-nav a {
+    position: relative;
+  }
+
+  .main-nav a::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -4px;
+    width: 0%;
+    height: 2px;
+    background: linear-gradient(90deg, #1E5BFF, #FF9F1C);
+    transition: width 0.25s ease;
+  }
+
+  .main-nav a:hover::after,
+  .main-nav a.ativo::after {
+    width: 100%;
+  }
+
+  .main-nav a.ativo {
+    color: #FFFFFF;
+  }
+
+  /* 9. Hero: rotação por categoria, partículas, mira girando e card limpo */
+  .hero {
+    position: relative;
+    overflow: hidden;
+  }
+
+  @keyframes respiracaoHero {
+    0% { transform: scale(1); }
+    100% { transform: scale(1.04); }
+  }
+
+  .hero-background {
+    animation: respiracaoHero 14s ease-in-out infinite alternate;
+    transition: opacity 0.65s ease;
+  }
+
+  .hero-background.is-alt-weapon {
+    object-position: 68% 62%;
+  }
+
+  .hero-bg-buffer {
+    opacity: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .hero-bg-buffer.visivel {
+    opacity: 1;
+  }
+
+  @keyframes girarMira {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .reticle svg {
+    animation: girarMira 28s linear infinite;
+  }
+
+  @keyframes subirParticula {
+    0% {
+      transform: translateY(0) scale(1);
+      opacity: 0;
+    }
+    20% {
+      opacity: 0.8;
+    }
+    80% {
+      opacity: 0.55;
+    }
+    100% {
+      transform: translateY(-240px) scale(0.4);
+      opacity: 0;
+    }
+  }
+
+  .ff-particula {
+    position: absolute;
+    bottom: -10px;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 1;
+    animation: subirParticula linear infinite;
+  }
+
+  .hero-featured,
+  .hero-featured:hover {
+    box-shadow: none !important;
+    filter: none !important;
+    transition: border-color 0.25s ease, opacity 0.3s ease;
+  }
+
+  .hero-featured::before,
+  .hero-featured::after {
+    display: none !important;
+  }
+
+  .hero-featured:hover {
+    border-color: rgba(255, 159, 28, 0.7) !important;
+  }
+
+  .hero-featured.trocando {
+    opacity: 0;
+  }
+
+  .hero-cat-pill {
+    display: inline-block;
+    padding: 2px 7px;
+    margin-right: 6px;
+    border-radius: 4px;
+    background: rgba(30, 91, 255, 0.2);
+    border: 1px solid rgba(30, 91, 255, 0.5);
+    color: #7FA6FF;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    vertical-align: middle;
+  }
+
+  .hero-rotator-bar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 10px;
+    position: relative;
+    z-index: 4;
+  }
+
+  .hero-rotator-dots {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .hero-rotator-dot {
+    width: 18px;
+    height: 4px;
+    padding: 0;
+    border: none;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.22);
+    cursor: pointer;
+    transition: width 0.25s ease, background-color 0.25s ease;
+  }
+
+  .hero-rotator-dot:hover {
+    background: rgba(255, 255, 255, 0.5);
+  }
+
+  .hero-rotator-dot.ativo {
+    width: 32px;
+    background: #FF9F1C;
+  }
+
+  .hero-rotator-arrow {
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border-radius: 4px;
+    background: rgba(13, 19, 34, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #CBD5E1;
+    font-size: 0.85rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: border-color 0.2s ease, color 0.2s ease;
+  }
+
+  .hero-rotator-arrow:hover {
+    border-color: #FF9F1C;
+    color: #FF9F1C;
+  }
+
+  /* 10. Scanner Laser na vitrine da página de detalhes (produto.html) */
+  .product-visual {
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.25s ease;
+  }
+
+  .product-visual:hover {
+    border-color: #1E5BFF;
+  }
+
+  @keyframes scannerTatico {
+    0% { top: -8%; opacity: 0; }
+    15% { opacity: 0.9; }
+    85% { opacity: 0.9; }
+    100% { top: 108%; opacity: 0; }
+  }
+
+  .product-visual::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: -8%;
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #1E5BFF, #FF9F1C, #1E5BFF, transparent);
+    box-shadow: 0 0 10px rgba(30, 91, 255, 0.85);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  .product-visual:hover::before {
+    animation: scannerTatico 2.2s linear infinite;
+  }
+
+  .product-visual img {
+    transition: transform 0.35s ease;
+  }
+
+  .product-visual:hover img {
+    transform: scale(1.04);
+  }
+
+  .tactical-tip,
+  .technical-facts > div {
+    transition: transform 0.25s ease, border-color 0.25s ease;
+  }
+
+  .tactical-tip:hover {
+    transform: translateY(-2px);
+  }
+
+  .technical-facts > div:hover {
+    transform: translateY(-2px);
+    border-color: #1E5BFF;
+  }
+
+  /* 11. Cards de armas (.weapon-card) com efeito 3D e holofote azul */
+  .weapon-card {
+    position: relative;
+    overflow: hidden;
+    transform-style: preserve-3d;
+    will-change: transform;
+    transition: transform 0.3s ease, box-shadow 0.25s ease, border-color 0.25s ease !important;
+  }
+
+  .weapon-card.movendo {
+    transition: box-shadow 0.2s ease, border-color 0.2s ease !important;
+  }
+
+  .weapon-card:hover {
+    border-color: #1E5BFF !important;
+    box-shadow: 0 12px 28px rgba(30, 91, 255, 0.22) !important;
+  }
+
+  .weapon-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      230px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+      rgba(30, 91, 255, 0.18),
+      transparent 75%
+    );
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .weapon-card:hover::after {
+    opacity: 1;
+  }
+
+  .weapon-card img {
+    transition: transform 0.3s ease;
+  }
+
+  .weapon-card:hover img {
+    transform: scale(1.05);
+  }
+
+  .weapon-card .weapon-category {
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .weapon-card:hover .weapon-category {
+    background-color: #1E5BFF;
+    color: #FFFFFF;
+  }
+
+  .weapon-card-bottom span {
+    display: inline-block;
+    transition: transform 0.2s ease, color 0.2s ease;
+  }
+
+  .weapon-card:hover .weapon-card-bottom span {
+    color: #FF9F1C;
+    transform: translate(3px, -2px);
+  }
+
+  /* 12. Seção "TODO MODO. TODA MISSÃO." em painéis táticos uniformes */
+  .modes-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    align-items: stretch;
+  }
+
+  @media (max-width: 860px) {
+    .modes-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .mode-item {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: #0D1322;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-top: 3px solid #1E5BFF;
+    border-radius: 8px;
+    padding: 28px 24px;
+    box-shadow: none !important;
+    transition: transform 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
+  }
+
+  .mode-item:hover {
+    transform: translateY(-3px);
+    background: #11192D;
+    border-color: rgba(30, 91, 255, 0.35);
+    border-top-color: #FF9F1C;
+    box-shadow: none !important;
+  }
+
+  .mode-item h3 {
+    margin: 0 0 10px;
+    color: #FFFFFF;
+    transition: color 0.2s ease;
+  }
+
+  .mode-item:hover h3 {
+    color: #FF9F1C;
+  }
+
+  .mode-item p {
+    margin: 0 0 20px;
+    line-height: 1.6;
+  }
+
+  .mode-item small {
+    display: inline-block;
+    color: #1E5BFF;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+
+  /* 13. Botões fixos no lugar, com reflexo diagonal e ripple ao clicar */
+  .btn-purchase,
+  .btn-tactical {
+    position: relative;
+    overflow: hidden;
+    transform: none !important;
+    box-shadow: none !important;
+    transition: filter 0.2s ease, border-color 0.2s ease;
+  }
+
+  .btn-purchase::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 60%;
+    height: 100%;
+    background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+    transform: skewX(-25deg);
+    transition: left 0.55s ease;
+    pointer-events: none;
+  }
+
+  .btn-purchase:hover::before {
+    left: 145%;
+  }
+
+  .btn-purchase:hover {
+    filter: brightness(1.06);
+  }
+
+  .btn-tactical:hover {
+    border-color: #1E5BFF;
+  }
+
+  @keyframes ffRipple {
+    to {
+      transform: scale(4);
+      opacity: 0;
+    }
+  }
+
+  .ff-ripple-onda {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.35);
+    transform: scale(0);
+    animation: ffRipple 0.55s linear;
+    pointer-events: none;
+  }
+
+  @keyframes pulsoCarrinho {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.14); }
+  }
+
+  .cart-count.tem-itens {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    animation: pulsoCarrinho 2s infinite ease-in-out;
+  }
+
+  /* 14. Tabela comparativa e entrada suave */
+  .comparison-table tbody tr {
+    transition: background-color 0.2s ease;
+  }
+
+  .comparison-table tbody tr:hover {
+    background-color: rgba(30, 91, 255, 0.1);
+  }
+
+  .comparison-table tbody td:first-child a {
+    display: inline-block;
+    transition: transform 0.2s ease, color 0.2s ease;
+  }
+
+  .comparison-table tbody tr:hover td:first-child a {
+    color: #FF9F1C;
+    transform: translateX(3px);
+  }
+
+  .ff-revelar {
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 0.45s ease, transform 0.45s ease;
+  }
+
+  .ff-revelar.visivel {
+    opacity: 1;
+    transform: translateY(0);
+  }
+</style>
+
+<script>
+  (function () {
+    function getCookie(nome) {
+      const partes = document.cookie.split(";").map((c) => c.trim());
+      for (const p of partes) {
+        if (p.startsWith(nome + "=")) {
+          return decodeURIComponent(p.slice(nome.length + 1));
+        }
+      }
+      return "";
+    }
+
+    function iniciarAnimacoesArsenal() {
+      // 1. Sistema de Notificação Tática (Toast)
+      const toastEl = document.getElementById("ff-toast");
+      let toastTimer = null;
+
+      function mostrarToast(mensagem) {
+        if (!toastEl || !mensagem) return;
+        toastEl.textContent = mensagem;
+        toastEl.classList.add("visivel");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove("visivel");
+        }, 2600);
+      }
+
+      const msgPendente = sessionStorage.getItem("ff_toast_msg");
+      if (msgPendente) {
+        sessionStorage.removeItem("ff_toast_msg");
+        setTimeout(() => mostrarToast(msgPendente), 180);
+      }
+
+      document.querySelectorAll("form").forEach((form) => {
+        const action = form.getAttribute("action") || "";
+        form.addEventListener("submit", () => {
+          if (action.includes("adicionar")) {
+            sessionStorage.setItem("ff_toast_msg", "✓ Item adicionado ao seu loadout.");
+          } else if (action.includes("diminuir")) {
+            sessionStorage.setItem("ff_toast_msg", "• Quantidade reduzida no carrinho.");
+          } else if (action.includes("remover")) {
+            sessionStorage.setItem("ff_toast_msg", "× Item removido do carrinho.");
+          }
+        });
+      });
+
+      // 2. Destaca o link ativo no menu principal
+      const caminhoAtual = window.location.pathname;
+      const header = document.querySelector(".site-header");
+      document.querySelectorAll(".main-nav a").forEach((link) => {
+        const href = link.getAttribute("href");
+        if (href === caminhoAtual || (href !== "/" && caminhoAtual.startsWith(href))) {
+          link.classList.add("ativo");
+        }
+      });
+
+      // 3. Compra rápida (+ Carrinho) diretamente nos cards de armas (.weapon-card)
+      const csrfToken = getCookie("csrftoken");
+      document.querySelectorAll(".weapon-card").forEach((card) => {
+        const href = card.getAttribute("href") || "";
+        const matchId = href.match(/\/produto\/(\d+)\//);
+        const imgBox = card.querySelector(".weapon-card-image");
+        const nomeArma = card.querySelector("h3") ? card.querySelector("h3").textContent.trim() : "Arma";
+
+        if (matchId && imgBox && csrfToken) {
+          const produtoId = matchId[1];
+          const btnQuick = document.createElement("button");
+          btnQuick.type = "button";
+          btnQuick.className = "ff-quick-add-btn";
+          btnQuick.textContent = "+ Carrinho";
+          btnQuick.title = `Adicionar ${nomeArma} direto ao carrinho`;
+
+          btnQuick.addEventListener("click", async (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+
+            btnQuick.disabled = true;
+            const textoOriginal = btnQuick.textContent;
+            btnQuick.textContent = "Adicionando...";
+
+            try {
+              const formData = new URLSearchParams();
+              formData.append("quantidade", "1");
+
+              const resposta = await fetch(`/carrinho/adicionar/${produtoId}/`, {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/x-www-form-urlencoded",
+                  "X-CSRFToken": csrfToken
+                },
+                body: formData.toString()
+              });
+
+              if (resposta.ok) {
+                const badge = document.querySelector(".cart-count");
+                if (badge) {
+                  const atual = parseInt(badge.textContent.trim(), 10) || 0;
+                  badge.textContent = (atual + 1).toString();
+                  badge.classList.add("tem-itens");
+                }
+                btnQuick.textContent = "✓ No carrinho";
+                mostrarToast(`✓ ${nomeArma} adicionada ao carrinho.`);
+              } else {
+                btnQuick.textContent = textoOriginal;
+              }
+            } catch (_) {
+              btnQuick.textContent = textoOriginal;
+            } finally {
+              setTimeout(() => {
+                btnQuick.disabled = false;
+                btnQuick.textContent = textoOriginal;
+              }, 1100);
+            }
+          });
+
+          imgBox.appendChild(btnQuick);
+        }
+      });
+
+      // 4. Ordenação global + filtro por categoria ao clicar nos botões do topo no Catálogo
+      const allCatalogGrids = Array.from(document.querySelectorAll(".catalog-grid"));
+      if (allCatalogGrids.length > 0 && caminhoAtual.includes("catalogo")) {
+        const cardsCatalogo = [];
+
+        allCatalogGrids.forEach((grid) => {
+          const secaoPai = grid.closest("[id]");
+          const cabecalhoIrmao = grid.previousElementSibling;
+          const secaoId = secaoPai
+            ? secaoPai.id.toLowerCase()
+            : (cabecalhoIrmao && cabecalhoIrmao.id ? cabecalhoIrmao.id.toLowerCase() : "");
+
+          Array.from(grid.querySelectorAll(".weapon-card")).forEach((card) => {
+            card._gridOriginal = grid;
+            card.dataset.ordemOriginal = cardsCatalogo.length.toString();
+            card.dataset.secaoId = secaoId;
+
+            const catEl = card.querySelector(".weapon-category");
+            card.dataset.categoria = catEl ? catEl.textContent.trim().toUpperCase() : "";
+
+            const precoEl = card.querySelector(".weapon-card-bottom strong");
+            const precoTxt = precoEl
+              ? precoEl.textContent.replace(/[^\d,]/g, "").replace(",", ".")
+              : "0";
+            card.dataset.precoNum = (parseFloat(precoTxt) || 0).toString();
+
+            const nomeEl = card.querySelector("h3");
+            card.dataset.nomeArma = nomeEl ? nomeEl.textContent.trim() : "";
+
+            cardsCatalogo.push(card);
+          });
+        });
+
+        if (cardsCatalogo.length > 0) {
+          const primeiraGrade = allCatalogGrids[0];
+          const secoesPorWrapper =
+            allCatalogGrids.length > 1 &&
+            primeiraGrade.parentElement !== allCatalogGrids[1].parentElement;
+
+          const ancoraInsercao = secoesPorWrapper
+            ? primeiraGrade.parentElement
+            : (primeiraGrade.previousElementSibling || primeiraGrade);
+
+          const toolbar = document.createElement("div");
+          toolbar.className = "ff-quick-toolbar";
+          toolbar.innerHTML = `
+            <span class="ff-quick-counter">${cardsCatalogo.length} armas exibidas</span>
+            <select class="ff-quick-select" aria-label="Ordenar armas">
+              <option value="padrao">Ordenar: Padrão (por categoria)</option>
+              <option value="menor-preco">Menor preço</option>
+              <option value="maior-preco">Maior preço</option>
+              <option value="az">Nome (A–Z)</option>
+            </select>
+          `;
+
+          const gradeUnificada = document.createElement("div");
+          gradeUnificada.className = "catalog-grid ff-unified-grid";
+          gradeUnificada.style.display = "none";
+
+          ancoraInsercao.parentNode.insertBefore(toolbar, ancoraInsercao);
+          ancoraInsercao.parentNode.insertBefore(gradeUnificada, ancoraInsercao);
+
+          const selectOrdem = toolbar.querySelector(".ff-quick-select");
+          const contadorEl = toolbar.querySelector(".ff-quick-counter");
+
+          let categoriaFiltrada = "";
+          let secaoIdFiltrada = "";
+          const linksCategorias = [];
+
+          function atualizarDestaqueLinksCategoria() {
+            linksCategorias.forEach(({ link, targetId }) => {
+              const ativo = secaoIdFiltrada !== "" && targetId === secaoIdFiltrada;
+              link.classList.toggle("ff-cat-link-ativo", ativo);
+            });
+          }
+
+          function alternarVisibilidadeSecoes(ocultar) {
+            allCatalogGrids.forEach((grid) => {
+              if (secoesPorWrapper) {
+                grid.parentElement.style.display = ocultar ? "none" : "";
+              } else {
+                grid.style.display = ocultar ? "none" : "";
+                const cabecalho = grid.previousElementSibling;
+                if (cabecalho && cabecalho !== toolbar && cabecalho !== gradeUnificada) {
+                  cabecalho.style.display = ocultar ? "none" : "";
+                }
+              }
+            });
+          }
+
+          function aplicarOrdenacaoEFiltro() {
+            const modo = selectOrdem.value;
+
+            if (modo === "padrao") {
+              categoriaFiltrada = "";
+              secaoIdFiltrada = "";
+              atualizarDestaqueLinksCategoria();
+
+              const originais = [...cardsCatalogo].sort(
+                (a, b) => parseInt(a.dataset.ordemOriginal, 10) - parseInt(b.dataset.ordemOriginal, 10)
+              );
+              originais.forEach((card) => {
+                card._gridOriginal.appendChild(card);
+              });
+              gradeUnificada.style.display = "none";
+              alternarVisibilidadeSecoes(false);
+              contadorEl.textContent = `${cardsCatalogo.length} armas exibidas`;
+              return;
+            }
+
+            const baseFiltrada = secaoIdFiltrada
+              ? cardsCatalogo.filter(
+                  (c) => c.dataset.secaoId === secaoIdFiltrada || c.dataset.categoria === categoriaFiltrada
+                )
+              : cardsCatalogo;
+
+            const ordenados = [...baseFiltrada].sort((a, b) => {
+              if (modo === "menor-preco") {
+                const diff = parseFloat(a.dataset.precoNum) - parseFloat(b.dataset.precoNum);
+                return diff !== 0 ? diff : a.dataset.nomeArma.localeCompare(b.dataset.nomeArma, "pt-BR");
+              }
+              if (modo === "maior-preco") {
+                const diff = parseFloat(b.dataset.precoNum) - parseFloat(a.dataset.precoNum);
+                return diff !== 0 ? diff : a.dataset.nomeArma.localeCompare(b.dataset.nomeArma, "pt-BR");
+              }
+              return a.dataset.nomeArma.localeCompare(b.dataset.nomeArma, "pt-BR");
+            });
+
+            alternarVisibilidadeSecoes(true);
+            gradeUnificada.style.display = "";
+            gradeUnificada.innerHTML = "";
+            ordenados.forEach((card) => {
+              card.classList.add("visivel");
+              gradeUnificada.appendChild(card);
+            });
+
+            atualizarDestaqueLinksCategoria();
+
+            if (categoriaFiltrada) {
+              contadorEl.innerHTML = `${ordenados.length} armas exibidas <span class="ff-quick-filter-tag">Categoria: ${categoriaFiltrada} <button type="button" class="ff-quick-clear-cat" title="Mostrar todas as categorias">× Todas</button></span>`;
+              const btnLimparCat = contadorEl.querySelector(".ff-quick-clear-cat");
+              if (btnLimparCat) {
+                btnLimparCat.addEventListener("click", () => {
+                  categoriaFiltrada = "";
+                  secaoIdFiltrada = "";
+                  aplicarOrdenacaoEFiltro();
+                });
+              }
+            } else {
+              contadorEl.textContent = `${ordenados.length} armas exibidas`;
+            }
+          }
+
+          selectOrdem.addEventListener("change", aplicarOrdenacaoEFiltro);
+
+          // Conecta os botões de categoria do topo (#ar, #smg, #pistola, etc.)
+          document.querySelectorAll("a[href*='#']").forEach((linkCat) => {
+            let urlDestino;
+            try {
+              urlDestino = new URL(linkCat.getAttribute("href"), window.location.href);
+            } catch (_) {
+              return;
+            }
+
+            const targetId = (urlDestino.hash || "").replace(/^#/, "").toLowerCase();
+            if (!targetId) return;
+
+            const alvoSecao = document.getElementById(targetId);
+            if (!alvoSecao) return;
+
+            linksCategorias.push({ link: linkCat, targetId });
+
+            linkCat.addEventListener("click", (e) => {
+              const queryAtual = window.location.search;
+              const semFiltroBusca = !queryAtual || queryAtual === "?q=";
+              const mesmaPagina =
+                urlDestino.pathname === window.location.pathname &&
+                (urlDestino.search === queryAtual ||
+                  (semFiltroBusca && (urlDestino.search === "" || urlDestino.search === "?q=")));
+
+              if (!mesmaPagina) return;
+
+              e.preventDefault();
+
+              if (selectOrdem.value !== "padrao") {
+                // Mantém a ordenação escolhida e filtra pela categoria clicada (ou limpa se clicar nela de novo)
+                if (secaoIdFiltrada === targetId) {
+                  categoriaFiltrada = "";
+                  secaoIdFiltrada = "";
+                } else {
+                  secaoIdFiltrada = targetId;
+                  categoriaFiltrada = targetId.toUpperCase();
+                }
+                aplicarOrdenacaoEFiltro();
+
+                const topoHeader = header ? header.offsetHeight + 16 : 80;
+                const destinoY = toolbar.getBoundingClientRect().top + window.scrollY - topoHeader;
+                window.scrollTo({ top: Math.max(0, destinoY), behavior: "smooth" });
+              } else {
+                const topoHeader = header ? header.offsetHeight + 16 : 80;
+                const destinoY = alvoSecao.getBoundingClientRect().top + window.scrollY - topoHeader;
+                window.scrollTo({ top: Math.max(0, destinoY), behavior: "smooth" });
+              }
+            });
+          });
+        }
+      }
+
+      // 5. Atalho "/" para focar no campo de busca já existente do site
+      document.addEventListener("keydown", (e) => {
+        const tag = (e.target.tagName || "").toUpperCase();
+        if (e.key === "/" && tag !== "INPUT" && tag !== "TEXTAREA" && tag !== "SELECT") {
+          const campoBusca = document.querySelector("input[type='search'], input[name='q'], input[name='busca'], input[name='search']");
+          if (campoBusca) {
+            e.preventDefault();
+            campoBusca.focus();
+            campoBusca.scrollIntoView({ behavior: "smooth", block: "center" });
+          } else {
+            const linkCatalogo = document.querySelector(".main-nav a[href*='catalogo']");
+            if (linkCatalogo) {
+              e.preventDefault();
+              window.location.href = linkCatalogo.getAttribute("href");
+            }
+          }
+        }
+      });
+
+      // 6. Atalhos rápidos de quantidade (1x, 3x, 5x) na página do produto (produto.html)
+      const formProduto = document.querySelector(".product-purchase");
+      const inputQtdProduto = document.getElementById("quantidade");
+      if (formProduto && inputQtdProduto) {
+        const presetsBox = document.createElement("div");
+        presetsBox.className = "ff-qty-presets";
+        presetsBox.innerHTML = `
+          <span>Quantidade rápida:</span>
+          <button type="button" class="ff-qty-chip" data-qtd="1">1x</button>
+          <button type="button" class="ff-qty-chip" data-qtd="3">3x</button>
+          <button type="button" class="ff-qty-chip" data-qtd="5">5x</button>
+        `;
+        formProduto.insertAdjacentElement("afterend", presetsBox);
+
+        presetsBox.querySelectorAll(".ff-qty-chip").forEach((chip) => {
+          chip.addEventListener("click", () => {
+            inputQtdProduto.value = chip.dataset.qtd;
+          });
+        });
+      }
+
+      // 7. Histórico "Vistas Recentemente"
+      const CHAVE_RECENTES = "ff_armas_recentes";
+      let recentes = [];
+      try {
+        recentes = JSON.parse(localStorage.getItem(CHAVE_RECENTES) || "[]");
+      } catch (_) {
+        recentes = [];
+      }
+
+      const tituloProduto = document.querySelector(".product-info h1");
+      const precoProduto = document.querySelector(".product-price strong");
+      if (tituloProduto && precoProduto && caminhoAtual.includes("/produto/")) {
+        const itemAtual = {
+          nome: tituloProduto.textContent.trim(),
+          preco: precoProduto.textContent.trim(),
+          url: caminhoAtual
+        };
+        recentes = [itemAtual, ...recentes.filter((r) => r.url !== itemAtual.url)].slice(0, 4);
+        try {
+          localStorage.setItem(CHAVE_RECENTES, JSON.stringify(recentes));
+        } catch (_) {}
+      }
+
+      const containerAlvoRecentes = document.querySelector(".page-content, .catalog-shell, main .shell");
+      if (recentes.length > 0 && containerAlvoRecentes && (caminhoAtual.includes("catalogo") || caminhoAtual.includes("/produto/"))) {
+        const outrasRecentes = recentes.filter((r) => r.url !== caminhoAtual);
+        if (outrasRecentes.length > 0) {
+          const recentBar = document.createElement("section");
+          recentBar.className = "ff-recent-bar";
+          recentBar.innerHTML = `
+            <div class="ff-recent-header">
+              <span>↺ VISTAS RECENTEMENTE</span>
+              <button type="button" class="ff-recent-clear">Limpar histórico</button>
+            </div>
+            <div class="ff-recent-list">
+              ${outrasRecentes.map((r) => `<a class="ff-recent-item" href="${r.url}"><span>${r.nome}</span><small>${r.preco}</small></a>`).join("")}
+            </div>
+          `;
+          containerAlvoRecentes.appendChild(recentBar);
+
+          recentBar.querySelector(".ff-recent-clear").addEventListener("click", () => {
+            localStorage.removeItem(CHAVE_RECENTES);
+            recentBar.remove();
+            mostrarToast("Histórico limpo.");
+          });
+        }
+      }
+
+      // 8. Máscara de WhatsApp e salvamento de dados do cliente no Checkout (carrinho.html)
+      const inputNome = document.getElementById("nome");
+      const inputWhats = document.getElementById("whatsapp");
+      const formCheckout = document.querySelector(".checkout-form");
+
+      if (inputNome && inputWhats) {
+        try {
+          const salvoNome = localStorage.getItem("ff_cliente_nome");
+          const salvoWhats = localStorage.getItem("ff_cliente_whats");
+          if (salvoNome && !inputNome.value) inputNome.value = salvoNome;
+          if (salvoWhats && !inputWhats.value) inputWhats.value = salvoWhats;
+        } catch (_) {}
+
+        inputWhats.addEventListener("input", () => {
+          let digitos = inputWhats.value.replace(/\D/g, "").slice(0, 11);
+          if (digitos.length > 6) {
+            inputWhats.value = `(${digitos.slice(0, 2)}) ${digitos.slice(2, 7)}-${digitos.slice(7)}`;
+          } else if (digitos.length > 2) {
+            inputWhats.value = `(${digitos.slice(0, 2)}) ${digitos.slice(2)}`;
+          } else if (digitos.length > 0) {
+            inputWhats.value = `(${digitos}`;
+          }
+        });
+
+        if (formCheckout) {
+          formCheckout.addEventListener("submit", () => {
+            try {
+              localStorage.setItem("ff_cliente_nome", inputNome.value.trim());
+              localStorage.setItem("ff_cliente_whats", inputWhats.value.trim());
+            } catch (_) {}
+          });
+        }
+      }
+
+      // 9. Barra de progresso no topo, sombra no cabeçalho e botão Voltar ao Topo
+      const barraTopo = document.getElementById("ff-scroll-progress");
+      const btnTopo = document.getElementById("ff-btn-topo");
+
+      function atualizarScroll() {
+        const scrollY = window.scrollY;
+        if (header) header.classList.toggle("rolando", scrollY > 15);
+        if (btnTopo) btnTopo.classList.toggle("visivel", scrollY > 360);
+
+        if (barraTopo) {
+          const alturaTotal = document.documentElement.scrollHeight - window.innerHeight;
+          const porcentagem = alturaTotal > 0 ? (scrollY / alturaTotal) * 100 : 0;
+          barraTopo.style.width = `${Math.min(100, Math.max(0, porcentagem))}%`;
+        }
+      }
+
+      window.addEventListener("scroll", atualizarScroll, { passive: true });
+      atualizarScroll();
+
+      if (btnTopo) {
+        btnTopo.addEventListener("click", () => {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      }
+
+      // 10. Alternância automática no Hero mudando arma E categoria a cada troca
+      const hero = document.querySelector(".hero");
+      const heroBg = document.querySelector(".hero-background");
+      const heroFeatured = document.querySelector(".hero-featured");
+      const heroBtnDestaque = document.querySelector(".hero-actions .btn-tactical");
+      const heroWeaponBox = document.querySelector(".hero-weapon");
+
+      if (hero && heroBg && heroFeatured) {
+        const slogansPorCategoria = {
+          AR: "FUZIS DE ASSALTO · MÉDIA DISTÂNCIA",
+          SMG: "SUBMETRALHADORAS · VELOCIDADE NO RUSH",
+          SNIPER: "RIFLES DE PRECISÃO · LONGO ALCANCE",
+          DMR: "ATIRADOR · DISPAROS CERTEIROS",
+          SG: "ESPINGARDAS · IMPACTO DE PERTO",
+          LMG: "METRALHADORAS · FOGO DE SUPRESSÃO",
+          PISTOLA: "PISTOLAS · AGILIDADE NA TROCA",
+          ESPECIAL: "ARMAS ESPECIAIS · PODER TÁTICO",
+          BRANCA: "ARMAS BRANCAS · CORPO A COR"
+        };
+
+        const strongInicial = heroFeatured.querySelector("strong");
+        const precoInicialSpan = strongInicial ? strongInicial.querySelector("span") : null;
+        const precoInicial = precoInicialSpan ? precoInicialSpan.textContent.trim() : "";
+        const nomeInicial = strongInicial && strongInicial.firstChild
+          ? strongInicial.firstChild.textContent.trim()
+          : "AK47";
+
+        const armasHero = [
+          {
+            nome: nomeInicial,
+            categoria: "AR",
+            preco: precoInicial,
+            slogan: slogansPorCategoria.AR,
+            imagem: heroBg.getAttribute("src"),
+            url: heroFeatured.getAttribute("href"),
+            isPrincipal: true
+          }
+        ];
+
+        const categoriasJaAdicionadas = new Set(["AR"]);
+
+        document.querySelectorAll(".featured-grid .weapon-card").forEach((card) => {
+          const nomeCard = card.querySelector("h3") ? card.querySelector("h3").textContent.trim() : "";
+          const cat = card.querySelector(".weapon-category")
+            ? card.querySelector(".weapon-category").textContent.trim().toUpperCase()
+            : "";
+
+          if (!nomeCard || !cat || categoriasJaAdicionadas.has(cat)) return;
+
+          const tipo = card.querySelector(".weapon-type")
+            ? card.querySelector(".weapon-type").textContent.trim().toUpperCase()
+            : cat;
+          const preco = card.querySelector(".weapon-card-bottom strong")
+            ? card.querySelector(".weapon-card-bottom strong").textContent.trim()
+            : "";
+          const img = card.querySelector("img") ? card.querySelector("img").getAttribute("src") : "";
+          const url = card.getAttribute("href") || "#";
+
+          if (img) {
+            categoriasJaAdicionadas.add(cat);
+            armasHero.push({
+              nome: nomeCard,
+              categoria: cat,
+              preco: preco,
+              slogan: slogansPorCategoria[cat] || tipo,
+              imagem: img,
+              url: url,
+              isPrincipal: false
+            });
+          }
+        });
+
+        heroFeatured.innerHTML = `<span><small><span class="hero-cat-pill">${armasHero[0].categoria}</span>${armasHero[0].slogan}</small><strong>${armasHero[0].nome} <span>${armasHero[0].preco}</span></strong></span>↗`;
+
+        if (armasHero.length > 1) {
+          const bgBuffer = document.createElement("img");
+          bgBuffer.className = "hero-background hero-bg-buffer";
+          bgBuffer.setAttribute("aria-hidden", "true");
+          heroBg.insertAdjacentElement("afterend", bgBuffer);
+
+          let barContainer = null;
+          const dots = [];
+          if (heroWeaponBox) {
+            barContainer = document.createElement("div");
+            barContainer.className = "hero-rotator-bar";
+
+            const btnPrev = document.createElement("button");
+            btnPrev.type = "button";
+            btnPrev.className = "hero-rotator-arrow";
+            btnPrev.textContent = "‹";
+            btnPrev.title = "Categoria anterior";
+            btnPrev.addEventListener("click", () => {
+              indiceAtual = (indiceAtual - 1 + armasHero.length) % armasHero.length;
+              aplicarArmaHero(indiceAtual);
+              reiniciarCiclo();
+            });
+
+            const dotsContainer = document.createElement("div");
+            dotsContainer.className = "hero-rotator-dots";
+
+            armasHero.forEach((arma, idx) => {
+              const dot = document.createElement("button");
+              dot.type = "button";
+              dot.className = "hero-rotator-dot" + (idx === 0 ? " ativo" : "");
+              dot.title = `${arma.categoria} · ${arma.nome}`;
+              dot.setAttribute("aria-label", `Mostrar ${arma.nome} (${arma.categoria})`);
+              dot.addEventListener("click", () => {
+                indiceAtual = idx;
+                aplicarArmaHero(indiceAtual);
+                reiniciarCiclo();
+              });
+              dotsContainer.appendChild(dot);
+              dots.push(dot);
+            });
+
+            const btnNext = document.createElement("button");
+            btnNext.type = "button";
+            btnNext.className = "hero-rotator-arrow";
+            btnNext.textContent = "›";
+            btnNext.title = "Próxima categoria";
+            btnNext.addEventListener("click", () => {
+              indiceAtual = (indiceAtual + 1) % armasHero.length;
+              aplicarArmaHero(indiceAtual);
+              reiniciarCiclo();
+            });
+
+            barContainer.appendChild(btnPrev);
+            barContainer.appendChild(dotsContainer);
+            barContainer.appendChild(btnNext);
+            heroWeaponBox.appendChild(barContainer);
+          }
+
+          let indiceAtual = 0;
+          let pausado = false;
+          let timerRotacao = null;
+
+          function aplicarArmaHero(idx) {
+            const arma = armasHero[idx];
+            if (!arma) return;
+
+            dots.forEach((d, i) => d.classList.toggle("ativo", i === idx));
+
+            bgBuffer.src = arma.imagem;
+            bgBuffer.classList.toggle("is-alt-weapon", !arma.isPrincipal);
+            requestAnimationFrame(() => {
+              bgBuffer.classList.add("visivel");
+            });
+
+            setTimeout(() => {
+              heroBg.src = arma.imagem;
+              heroBg.alt = `${arma.nome} (${arma.categoria}) ilustrada no arsenal`;
+              heroBg.classList.toggle("is-alt-weapon", !arma.isPrincipal);
+              bgBuffer.classList.remove("visivel");
+            }, 650);
+
+            heroFeatured.classList.add("trocando");
+            setTimeout(() => {
+              heroFeatured.setAttribute("href", arma.url);
+              if (heroBtnDestaque) {
+                heroBtnDestaque.setAttribute("href", arma.url);
+              }
+              heroFeatured.innerHTML = `<span><small><span class="hero-cat-pill">${arma.categoria}</span>${arma.slogan}</small><strong>${arma.nome} <span>${arma.preco}</span></strong></span>↗`;
+              heroFeatured.classList.remove("trocando");
+            }, 220);
+          }
+
+          function reiniciarCiclo() {
+            clearInterval(timerRotacao);
+            timerRotacao = setInterval(() => {
+              if (pausado) return;
+              indiceAtual = (indiceAtual + 1) % armasHero.length;
+              aplicarArmaHero(indiceAtual);
+            }, 4500);
+          }
+
+          [heroFeatured, heroBtnDestaque, barContainer].forEach((el) => {
+            if (!el) return;
+            el.addEventListener("mouseenter", () => { pausado = true; });
+            el.addEventListener("mouseleave", () => { pausado = false; });
+          });
+
+          reiniciarCiclo();
+        }
+      }
+
+      // 11. Partículas táticas flutuantes no Hero (.hero)
+      if (hero) {
+        const cores = ["#FF9F1C", "#1E5BFF", "#FF9F1C"];
+        for (let i = 0; i < 16; i++) {
+          const particula = document.createElement("span");
+          particula.className = "ff-particula";
+          const tamanho = 2 + Math.random() * 2.5;
+          particula.style.width = `${tamanho}px`;
+          particula.style.height = `${tamanho}px`;
+          particula.style.left = `${Math.random() * 100}%`;
+          particula.style.backgroundColor = cores[i % cores.length];
+          particula.style.animationDuration = `${6 + Math.random() * 8}s`;
+          particula.style.animationDelay = `${Math.random() * 6}s`;
+          hero.appendChild(particula);
+        }
+      }
+
+      // 12. Onda (Ripple) ao clicar nos botões principais
+      document.querySelectorAll(".btn-purchase, .btn-tactical").forEach((botao) => {
+        botao.addEventListener("click", function (e) {
+          const rect = this.getBoundingClientRect();
+          const onda = document.createElement("span");
+          const diametro = Math.max(rect.width, rect.height);
+          onda.className = "ff-ripple-onda";
+          onda.style.width = onda.style.height = `${diametro}px`;
+          onda.style.left = `${e.clientX - rect.left - diametro / 2}px`;
+          onda.style.top = `${e.clientY - rect.top - diametro / 2}px`;
+          this.appendChild(onda);
+          setTimeout(() => onda.remove(), 600);
+        });
+      });
+
+      // 13. Pulso no contador do carrinho quando houver itens
+      const contadorCarrinho = document.querySelector(".cart-count");
+      if (contadorCarrinho && parseInt(contadorCarrinho.textContent.trim(), 10) > 0) {
+        contadorCarrinho.classList.add("tem-itens");
+      }
+
+      // 14. Ficha Técnica (produto.html): sobe as barras <progress> e os números (0 -> valor)
+      document.querySelectorAll(".stat-row").forEach((linha, idx) => {
+        const barra = linha.querySelector("progress");
+        const numeroBox = linha.querySelector("strong");
+        if (!barra || !numeroBox) return;
+
+        const attrVal = parseFloat(String(barra.getAttribute("value") || "").replace(",", "."));
+        const txtVal = parseFloat(String(numeroBox.textContent || "").replace(",", "."));
+        const valorFinal = !isNaN(attrVal) && attrVal > 0 ? attrVal : (!isNaN(txtVal) ? txtVal : 0);
+
+        if (valorFinal <= 0) return;
+
+        const duracao = 1000 + idx * 70;
+        const inicio = performance.now();
+
+        function animarLinha(agora) {
+          const progresso = Math.min((agora - inicio) / duracao, 1);
+          const curva = 1 - Math.pow(1 - progresso, 4);
+          const atual = Math.round(valorFinal * curva);
+
+          barra.value = valorFinal * curva;
+          numeroBox.innerHTML = `${atual}<small>/100</small>`;
+
+          if (progresso < 1) {
+            requestAnimationFrame(animarLinha);
+          } else {
+            barra.value = valorFinal;
+            numeroBox.innerHTML = `${Math.round(valorFinal)}<small>/100</small>`;
+          }
+        }
+
+        requestAnimationFrame(animarLinha);
+      });
+
+      // 15. Decodificação HUD nas etiquetas (.eyebrow)
+      const alfabetoHud = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/#*";
+      function decodificarTextoHud(elemento) {
+        if (elemento.dataset.decodificado === "true") return;
+        elemento.dataset.decodificado = "true";
+
+        const textoFinal = elemento.textContent;
+        let iteracao = 0;
+
+        const intervalo = setInterval(() => {
+          elemento.textContent = textoFinal
+            .split("")
+            .map((char, index) => {
+              if (char === " " || char === "—" || char === "/") return char;
+              if (index < iteracao) return textoFinal[index];
+              return alfabetoHud[Math.floor(Math.random() * alfabetoHud.length)];
+            })
+            .join("");
+
+          iteracao += 1.5;
+          if (iteracao >= textoFinal.length) {
+            elemento.textContent = textoFinal;
+            clearInterval(intervalo);
+          }
+        }, 24);
+      }
+
+      // 16. Números subindo na Home (.hero-stats e coluna DANO da tabela)
+      function animarNumeroSubindo(elemento, duracao = 1200) {
+        if (elemento.dataset.animado === "true") return;
+        elemento.dataset.animado = "true";
+
+        const noTexto = elemento.firstChild;
+        if (!noTexto || noTexto.nodeType !== Node.TEXT_NODE) return;
+
+        const textoOriginal = noTexto.nodeValue;
+        const match = textoOriginal.match(/(\d+(?:[.,]\d+)?)/);
+        if (!match) return;
+
+        const numeroStr = match[1];
+        const usaVirgula = numeroStr.includes(",");
+        const casasDecimais = (numeroStr.split(/[.,]/)[1] || "").length;
+        const temZeroEsquerda = numeroStr.length > 1 && numeroStr.startsWith("0") && !usaVirgula && !numeroStr.includes(".");
+        const larguraOriginal = numeroStr.length;
+        const valorFinal = parseFloat(numeroStr.replace(",", "."));
+
+        if (isNaN(valorFinal) || valorFinal <= 0) return;
+
+        const inicio = performance.now();
+
+        function quadro(agora) {
+          const progresso = Math.min((agora - inicio) / duracao, 1);
+          const curva = 1 - Math.pow(1 - progresso, 4);
+          const valorAtual = valorFinal * curva;
+
+          let formatado = casasDecimais > 0
+            ? valorAtual.toFixed(casasDecimais)
+            : Math.round(valorAtual).toString();
+
+          if (temZeroEsquerda) formatado = formatado.padStart(larguraOriginal, "0");
+          if (usaVirgula) formatado = formatado.replace(".", ",");
+
+          noTexto.nodeValue = textoOriginal.replace(numeroStr, formatado);
+
+          if (progresso < 1) {
+            requestAnimationFrame(quadro);
+          } else {
+            noTexto.nodeValue = textoOriginal;
+          }
+        }
+
+        requestAnimationFrame(quadro);
+      }
+
+      const numerosHome = [
+        ...document.querySelectorAll(".hero-stats strong"),
+        ...document.querySelectorAll(".comparison-table tbody td:nth-child(3)")
+      ];
+
+      // 17. Efeito 3D suave nos cards de armas (.weapon-card)
+      document.querySelectorAll(".weapon-card").forEach((card, indice) => {
+        card.classList.add("ff-revelar");
+        card.style.transitionDelay = `${(indice % 5) * 50}ms`;
+
+        card.addEventListener("mouseenter", () => {
+          card.style.transitionDelay = "0ms";
+          card.classList.add("movendo");
+        });
+
+        card.addEventListener("mousemove", (e) => {
+          const rect = card.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+
+          card.style.setProperty("--mouse-x", `${x}px`);
+          card.style.setProperty("--mouse-y", `${y}px`);
+
+          const rotateX = ((y / rect.height) - 0.5) * -5;
+          const rotateY = ((x / rect.width) - 0.5) * 5;
+
+          card.style.transform = `perspective(800px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-2px)`;
+        });
+
+        card.addEventListener("mouseleave", () => {
+          card.classList.remove("movendo");
+          card.style.transform = "perspective(800px) rotateX(0deg) rotateY(0deg) translateY(0)";
+        });
+      });
+
+      // 18. Revelação suave nos cards de modos de jogo e faixa de confiança
+      document.querySelectorAll(".mode-item, .trust-inner > div").forEach((bloco, i) => {
+        bloco.classList.add("ff-revelar");
+        bloco.style.transitionDelay = `${i * 70}ms`;
+      });
+
+      // 19. Observador para disparar revelações, contadores e decodificação HUD
+      const observador = new IntersectionObserver(
+        (entradas) => {
+          entradas.forEach((entrada) => {
+            if (!entrada.isIntersecting) return;
+            const alvo = entrada.target;
+
+            if (alvo.classList.contains("ff-revelar")) alvo.classList.add("visivel");
+            if (alvo.dataset.contador === "true") animarNumeroSubindo(alvo);
+            if (alvo.dataset.hud === "true") decodificarTextoHud(alvo);
+            observador.unobserve(alvo);
+          });
+        },
+        { threshold: 0.05 }
+      );
+
+      document.querySelectorAll(".ff-revelar").forEach((el) => observador.observe(el));
+      numerosHome.forEach((num) => {
+        num.dataset.contador = "true";
+        observador.observe(num);
+      });
+      document.querySelectorAll(".eyebrow").forEach((tag) => {
+        tag.dataset.hud = "true";
+        observador.observe(tag);
+      });
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", iniciarAnimacoesArsenal);
+    } else {
+      iniciarAnimacoesArsenal();
+    }
+  })();
+</script>
+
+<style>
+  /* Transição suave ao abrir "Arma em destaque" */
+  #ff-destaque-curtain {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    background: radial-gradient(circle at center, rgba(13, 19, 34, 0.94) 0%, #070B14 78%);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  #ff-destaque-curtain.ativo {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .ff-curtain-reticle {
+    width: 54px;
+    height: 54px;
+    color: #FF9F1C;
+    animation: ffSpinReticle 1.4s linear infinite;
+  }
+
+  @keyframes ffSpinReticle {
+    from { transform: rotate(0deg) scale(0.95); }
+    50% { transform: rotate(180deg) scale(1.05); }
+    to { transform: rotate(360deg) scale(0.95); }
+  }
+
+  .ff-curtain-label {
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: #9AA5B8;
+    text-transform: uppercase;
+  }
+
+  .ff-curtain-weapon {
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: #FFFFFF;
+  }
+
+  body.ff-saindo-destaque .hero-inner {
+    transform: scale(0.98);
+    opacity: 0.35;
+    transition: transform 0.32s ease, opacity 0.32s ease;
+  }
+</style>
+
+<script>
+  (function () {
+    // Cria a cortina de transição tática
+    const curtain = document.createElement("div");
+    curtain.id = "ff-destaque-curtain";
+    curtain.setAttribute("aria-hidden", "true");
+    curtain.innerHTML = `
+      <svg class="ff-curtain-reticle" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4">
+        <circle cx="50" cy="50" r="34" stroke-dasharray="14 8" />
+        <path d="M50 6v22m0 44v22M6 50h22m44 0h22" />
+      </svg>
+      <span class="ff-curtain-label">Carregando equipamento</span>
+      <strong class="ff-curtain-weapon" id="ff-curtain-weapon-name">ARSENAL FF</strong>
+    `;
+    document.body.appendChild(curtain);
+
+    // Garante que o overlay suma caso o usuário volte pelo botão do navegador
+    window.addEventListener("pageshow", () => {
+      curtain.classList.remove("ativo");
+      document.body.classList.remove("ff-saindo-destaque");
+    });
+
+    // 1. Intercepta o clique em "Arma em destaque ⊕" na página inicial
+    const btnDestaque = document.querySelector(".hero-actions .btn-tactical");
+    if (btnDestaque) {
+      btnDestaque.addEventListener("click", function (e) {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+
+        const destino = this.getAttribute("href");
+        if (!destino) return;
+
+        e.preventDefault();
+
+        // Captura o nome atual da arma em destaque no card do Hero
+        const strongHero = document.querySelector(".hero-featured strong");
+        const nomeAtual = strongHero && strongHero.firstChild
+          ? strongHero.firstChild.textContent.trim()
+          : "ARMA EM DESTAQUE";
+
+        const nomeBox = document.getElementById("ff-curtain-weapon-name");
+        if (nomeBox) nomeBox.textContent = nomeAtual;
+
+        sessionStorage.setItem("ff_entrada_destaque", "1");
+        document.body.classList.add("ff-saindo-destaque");
+        curtain.classList.add("ativo");
+
+        setTimeout(() => {
+          window.location.href = destino;
+        }, 310);
+      });
+    }
+
+    // 2. Animação suave de entrada ao abrir a página da arma
+    if (sessionStorage.getItem("ff_entrada_destaque") === "1") {
+      sessionStorage.removeItem("ff_entrada_destaque");
+
+      // Dissolve suavemente o fundo escuro na chegada
+      curtain.style.transition = "none";
+      curtain.classList.add("ativo");
+      requestAnimationFrame(() => {
+        curtain.style.transition = "opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1)";
+        curtain.classList.remove("ativo");
+      });
+
+      const easing = "cubic-bezier(0.22, 1, 0.36, 1)";
+
+      const vitrine = document.querySelector(".product-visual");
+      if (vitrine && vitrine.animate) {
+        vitrine.animate(
+          [
+            { opacity: 0, transform: "scale(0.94) translateY(14px)" },
+            { opacity: 1, transform: "scale(1) translateY(0)" }
+          ],
+          { duration: 560, easing, fill: "both" }
+        );
+
+        const imgArma = vitrine.querySelector("img");
+        if (imgArma && imgArma.animate) {
+          imgArma.animate(
+            [
+              { transform: "scale(1.08)" },
+              { transform: "scale(1)" }
+            ],
+            { duration: 680, easing, fill: "both" }
+          );
+        }
+      }
+
+      const blocosInfo = document.querySelectorAll(
+        ".product-info > *, .tactical-tip, .technical-facts > div"
+      );
+      blocosInfo.forEach((el, idx) => {
+        if (!el.animate) return;
+        el.animate(
+          [
+            { opacity: 0, transform: "translateY(14px)" },
+            { opacity: 1, transform: "translateY(0)" }
+          ],
+          {
+            duration: 480,
+            delay: Math.min(idx * 55, 380),
+            easing,
+            fill: "both"
+          }
+        );
+      });
+    }
+  })();
+
+</body>
+</html>

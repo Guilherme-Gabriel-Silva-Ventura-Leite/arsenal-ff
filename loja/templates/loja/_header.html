@@ -1,0 +1,295 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ titulo|default:"Arsenal FF" }} | Armas para vencer a partida.</title>
+  <meta name="description" content="Loja conceito acadêmica do universo Free Fire. Itens fictícios, sem venda real.">
+  <link rel="icon" type="image/png" href="{% static 'loja/img/favicon.png' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'loja/css/estilo.css' %}">
+  <style>
+    .site-header .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .ff-header-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      max-width: 490px;
+      margin: 0 8px;
+      position: relative;
+    }
+
+    .ff-header-search {
+      position: relative;
+      display: flex;
+      align-items: center;
+      flex: 1;
+      min-width: 170px;
+    }
+
+    .ff-header-search input {
+      width: 100%;
+      height: 38px;
+      padding: 0 38px 0 35px;
+      border-radius: 8px;
+      background: #070B14;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 0.84rem;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .ff-header-search input::placeholder {
+      color: #7D889C;
+    }
+
+    .ff-header-search input:focus {
+      outline: none;
+      border-color: #1E5BFF;
+      box-shadow: 0 0 0 3px rgba(30, 91, 255, 0.18);
+    }
+
+    .ff-search-icon {
+      position: absolute;
+      left: 11px;
+      color: #7D889C;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+    }
+
+    .ff-search-kbd {
+      position: absolute;
+      right: 9px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #9AA5B8;
+      font-size: 0.68rem;
+      font-weight: 700;
+      pointer-events: none;
+    }
+
+    .ff-auth-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 38px;
+      padding: 0 13px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      white-space: nowrap;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .ff-auth-login {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #E2E8F0;
+    }
+
+    .ff-auth-login:hover {
+      background: rgba(30, 91, 255, 0.16);
+      border-color: #1E5BFF;
+      color: #FFFFFF;
+    }
+
+    .ff-auth-signup {
+      background: rgba(30, 91, 255, 0.18);
+      border: 1px solid rgba(30, 91, 255, 0.5);
+      color: #93B4FF;
+    }
+
+    .ff-auth-signup:hover {
+      background: #1E5BFF;
+      border-color: #1E5BFF;
+      color: #FFFFFF;
+    }
+
+    .ff-user-menu-wrap {
+      position: relative;
+    }
+
+    .ff-user-dropdown {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 6px);
+      min-width: 175px;
+      background: #0D1322;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 8px;
+      padding: 6px;
+      z-index: 1000;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+    }
+
+    .ff-user-dropdown a {
+      display: block;
+      padding: 8px 12px;
+      border-radius: 6px;
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 700;
+      transition: background-color 0.15s ease;
+    }
+
+    .ff-user-dropdown a.ff-drop-admin {
+      color: #93B4FF;
+    }
+
+    .ff-user-dropdown a.ff-drop-admin:hover {
+      background: rgba(30, 91, 255, 0.16);
+    }
+
+    .ff-user-dropdown a.ff-drop-logout {
+      color: #FCA5A5;
+    }
+
+    .ff-user-dropdown a.ff-drop-logout:hover {
+      background: rgba(239, 68, 68, 0.14);
+    }
+
+    /* Botão discreto de Admin no lugar de "Montar meu arsenal" */
+    .ff-admin-entry-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      color: #8A96AB;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .ff-admin-entry-btn:hover {
+      background: rgba(255, 255, 255, 0.07);
+      border-color: rgba(255, 255, 255, 0.24);
+      color: #E2E8F0;
+    }
+
+    .ff-admin-entry-btn svg {
+      opacity: 0.75;
+    }
+
+    @media (max-width: 1080px) {
+      .site-header .header-inner {
+        flex-wrap: wrap;
+      }
+
+      .ff-header-controls {
+        order: 3;
+        max-width: 100%;
+        width: 100%;
+        margin: 6px 0 0;
+      }
+    }
+  </style>
+</head>
+<body>
+<!-- Cabeçalho e contador são compartilhados por todas as páginas. -->
+<div class="topline">
+  <div class="shell">
+    <span>● SEU LOADOUT. SUAS REGRAS.</span>
+    <span>UNIVERSO FREE FIRE / LOJA CONCEITO</span>
+  </div>
+</div>
+
+<header class="site-header">
+  <div class="shell header-inner">
+    <a href="{% url 'loja:index' %}">{% include 'loja/_logo.html' %}</a>
+
+    <div class="ff-header-controls">
+      <form class="ff-header-search" action="{% url 'loja:catalogo' %}" method="get" role="search">
+        <span class="ff-search-icon" aria-hidden="true">🔍</span>
+        <input type="search" id="ff-header-search-input" name="q" value="{{ request.GET.q|default:'' }}" placeholder="Pesquisar arma..." aria-label="Pesquisar arma no catálogo" autocomplete="off">
+        <span class="ff-search-kbd" title="Atalho: pressione /">/</span>
+      </form>
+
+      {% if user.is_authenticated %}
+      <div class="ff-user-menu-wrap">
+        <button type="button" class="ff-auth-link ff-auth-login" id="ff-user-menu-btn" aria-expanded="false">
+          <span>👤 {{ user.first_name|default:user.username }}</span>
+          <span style="font-size:0.7rem;">▾</span>
+        </button>
+
+        <div id="ff-user-dropdown" class="ff-user-dropdown" hidden>
+          {% if user.is_staff %}
+          <a href="{% url 'loja:painel_produtos' %}" class="ff-drop-admin">⚙️ Painel Admin</a>
+          {% endif %}
+          <a href="{% url 'loja:logout' %}" class="ff-drop-logout">🚪 Sair da conta</a>
+        </div>
+      </div>
+      {% else %}
+      <a href="{% url 'loja:login' %}" class="ff-auth-link ff-auth-login">
+        <span>👤 Entrar</span>
+      </a>
+      <a href="{% url 'loja:cadastro' %}" class="ff-auth-link ff-auth-signup">Criar conta</a>
+      {% endif %}
+    </div>
+
+    <nav class="main-nav" aria-label="Menu principal">
+      <a href="{% url 'loja:index' %}">🏠 Início</a>
+      <a href="{% url 'loja:catalogo' %}">🎯 Catálogo</a>
+      <a href="{% url 'loja:carrinho' %}">🛒 Carrinho <span class="cart-count">{{ total_itens_carrinho }}</span></a>
+    </nav>
+
+{% if request.user.is_authenticated and request.user.is_staff %}
+  <a href="{% url 'loja:painel_produtos' %}" class="nav-admin-btn">🔒 Admin</a>
+{% endif %}
+
+    </a>
+  </div>
+</header>
+<script>
+  (function () {
+    const userBtn = document.getElementById("ff-user-menu-btn");
+    const userDropdown = document.getElementById("ff-user-dropdown");
+    if (userBtn && userDropdown) {
+      userBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const abrir = userDropdown.hidden;
+        userDropdown.hidden = !abrir;
+        userBtn.setAttribute("aria-expanded", abrir ? "true" : "false");
+      });
+
+      document.addEventListener("click", () => {
+        userDropdown.hidden = true;
+        userBtn.setAttribute("aria-expanded", "false");
+      });
+    }
+
+    const searchInput = document.getElementById("ff-header-search-input");
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "/" && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "TEXTAREA") {
+        e.preventDefault();
+        if (searchInput) searchInput.focus();
+      }
+    });
+  })();
+</script>
+
+    
+<main>

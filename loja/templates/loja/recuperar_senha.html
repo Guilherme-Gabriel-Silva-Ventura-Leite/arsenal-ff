@@ -1,0 +1,257 @@
+{% load static %}
+{% include "loja/_header.html" with titulo="Recuperar senha" %}
+
+<section class="ff-auth-section">
+  <div class="shell">
+    <div class="ff-auth-box">
+      <div class="ff-auth-visual">
+        <span class="eyebrow">— ARSENAL FF / SEGURANÇA</span>
+        <h1>RECUPERE O ACESSO AO SEU ARSENAL.</h1>
+        <p>Confirme o e-mail cadastrado na sua conta para definir uma nova senha de acesso.</p>
+
+        <ul class="ff-auth-perks">
+          <li><span>1</span> Informe o e-mail da sua conta</li>
+          <li><span>2</span> Escolha e confirme sua nova senha</li>
+          <li><span>3</span> Volte direto para o combate</li>
+        </ul>
+      </div>
+
+      <form class="ff-auth-form" method="post">
+        {% csrf_token %}
+
+        {% if etapa == "email" %}
+          <input type="hidden" name="acao" value="verificar_email">
+          <div class="ff-auth-form-head">
+            <span class="eyebrow">ETAPA 1 DE 2</span>
+            <h2>Recuperar senha</h2>
+          </div>
+
+          {% if erro %}
+            <div class="ff-auth-alert">{{ erro }}</div>
+          {% endif %}
+
+          <label class="ff-auth-label">
+            <span>E-MAIL CADASTRADO</span>
+            <input type="email" name="email" value="{{ email }}" placeholder="seu@email.com" required autocomplete="email">
+          </label>
+
+          <div class="ff-auth-actions">
+            <button class="btn btn-purchase ff-auth-submit" type="submit">Continuar →</button>
+            <p class="ff-auth-switch">
+              Lembrou a senha? <a href="{% url 'loja:login' %}">Voltar para o login</a>
+            </p>
+          </div>
+        {% else %}
+          <input type="hidden" name="acao" value="redefinir_senha">
+          <input type="hidden" name="email" value="{{ email }}">
+
+          <div class="ff-auth-form-head">
+            <span class="eyebrow">ETAPA 2 DE 2</span>
+            <h2>Definir nova senha</h2>
+          </div>
+
+          <div class="ff-verified-mail">
+            Conta localizada: <strong>{{ email }}</strong>
+          </div>
+
+          {% if erro %}
+            <div class="ff-auth-alert">{{ erro }}</div>
+          {% endif %}
+
+          <label class="ff-auth-label">
+            <span>NOVA SENHA</span>
+            <input type="password" name="nova_senha" placeholder="••••••••" required autocomplete="new-password">
+          </label>
+
+          <label class="ff-auth-label">
+            <span>CONFIRMAR NOVA SENHA</span>
+            <input type="password" name="confirmar_senha" placeholder="••••••••" required autocomplete="new-password">
+          </label>
+
+          <div class="ff-auth-actions">
+            <button class="btn btn-purchase ff-auth-submit" type="submit">Salvar nova senha →</button>
+            <p class="ff-auth-switch">
+              <a href="{% url 'loja:recuperar_senha' %}">Usar outro e-mail</a>
+            </p>
+          </div>
+        {% endif %}
+      </form>
+    </div>
+  </div>
+</section>
+
+<style>
+  .ff-auth-section {
+    padding: 72px 0 80px;
+    background:
+      radial-gradient(circle at 20% 15%, rgba(30, 91, 255, 0.16), transparent 50%),
+      radial-gradient(circle at 85% 85%, rgba(255, 159, 28, 0.08), transparent 45%);
+  }
+
+  .ff-auth-box {
+    max-width: 880px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1.05fr;
+    background: #0D1322;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-top: 3px solid #FF9F1C;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  }
+
+  .ff-auth-visual {
+    padding: 40px 36px;
+    background: linear-gradient(160deg, #101930 0%, #080C17 100%);
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .ff-auth-visual h1 {
+    margin: 10px 0 14px;
+    font-size: clamp(1.65rem, 3vw, 2.2rem);
+    line-height: 1.12;
+    color: #FFFFFF;
+  }
+
+  .ff-auth-visual p {
+    margin: 0 0 24px;
+    color: #9AA5B8;
+    line-height: 1.6;
+    font-size: 0.95rem;
+  }
+
+  .ff-auth-perks {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 0.86rem;
+    color: #CBD5E1;
+  }
+
+  .ff-auth-perks li {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .ff-auth-perks span {
+    color: #FF9F1C;
+    font-weight: 800;
+  }
+
+  .ff-auth-form {
+    padding: 40px 36px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .ff-auth-form-head h2 {
+    margin: 6px 0 4px;
+    font-size: 1.5rem;
+    color: #FFFFFF;
+  }
+
+  .ff-verified-mail {
+    padding: 10px 14px;
+    border-radius: 7px;
+    background: rgba(30, 91, 255, 0.14);
+    border: 1px solid rgba(30, 91, 255, 0.45);
+    color: #BFDBFE;
+    font-size: 0.85rem;
+  }
+
+  .ff-auth-alert {
+    padding: 10px 14px;
+    border-radius: 7px;
+    background: rgba(239, 68, 68, 0.14);
+    border: 1px solid rgba(239, 68, 68, 0.45);
+    color: #FCA5A5;
+    font-size: 0.85rem;
+  }
+
+  .ff-auth-label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .ff-auth-label span {
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    color: #CBD5E1;
+  }
+
+  .ff-auth-label input {
+    height: 44px;
+    padding: 0 14px;
+    border-radius: 8px;
+    background: #070B14;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 0.94rem;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .ff-auth-label input:focus {
+    outline: none;
+    border-color: #1E5BFF;
+    box-shadow: 0 0 0 3px rgba(30, 91, 255, 0.18);
+  }
+
+  .ff-auth-actions {
+    margin-top: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .ff-auth-submit {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .ff-auth-switch {
+    margin: 0;
+    text-align: center;
+    font-size: 0.86rem;
+    color: #9AA5B8;
+  }
+
+  .ff-auth-switch a {
+    color: #FF9F1C;
+    font-weight: 700;
+  }
+
+  .ff-auth-switch a:hover {
+    text-decoration: underline;
+  }
+
+  @media (max-width: 780px) {
+    .ff-auth-box {
+      grid-template-columns: 1fr;
+    }
+
+    .ff-auth-visual {
+      border-right: none;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 28px 24px;
+    }
+
+    .ff-auth-form {
+      padding: 28px 24px;
+    }
+  }
+</style>
+
+{% include "loja/_footer.html" %}

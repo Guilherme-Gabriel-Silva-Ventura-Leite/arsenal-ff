@@ -1,0 +1,255 @@
+{% load static %}
+{% include "loja/_header.html" with titulo="Gerenciar Arma" %}
+
+<section class="ff-form-section">
+  <div class="shell">
+    <div class="ff-form-card">
+      <div class="ff-form-head">
+        <div>
+          <span class="eyebrow">— ADMINISTRAÇÃO DO ARSENAL</span>
+          <h1>{% if modo == "editar" %}EDITAR {{ produto.nome|upper }}{% else %}CADASTRAR NOVA ARMA{% endif %}</h1>
+        </div>
+        <a href="{% url 'loja:painel_produtos' %}" class="btn btn-tactical">← Voltar ao painel</a>
+      </div>
+
+      {% if form.errors %}
+      <div class="ff-form-errors">
+        <strong>Verifique os campos destacados abaixo:</strong>
+        {{ form.non_field_errors }}
+      </div>
+      {% endif %}
+
+      <form method="post" class="ff-weapon-form">
+        {% csrf_token %}
+
+        <div class="ff-form-group-title">1. DADOS PRINCIPAIS</div>
+        <div class="ff-grid-2">
+          <label class="ff-field">
+            <span>NOME DA ARMA</span>
+            {{ form.nome }}
+            {{ form.nome.errors }}
+          </label>
+
+          <label class="ff-field">
+            <span>CATEGORIA</span>
+            {{ form.subcategoria }}
+            {{ form.subcategoria.errors }}
+          </label>
+
+          <label class="ff-field">
+            <span>PREÇO (R$)</span>
+            {{ form.preco }}
+            {{ form.preco.errors }}
+          </label>
+
+          <label class="ff-field">
+            <span>DISTÂNCIA IDEAL</span>
+            {{ form.distancia_ideal }}
+            {{ form.distancia_ideal.errors }}
+          </label>
+
+          <label class="ff-field">
+            <span>TIPO DE MUNIÇÃO</span>
+            {{ form.tipo_municao }}
+            {{ form.tipo_municao.errors }}
+          </label>
+
+          <label class="ff-field">
+            <span>CAMINHO DA IMAGEM (EM STATIC)</span>
+            {{ form.imagem }}
+            {{ form.imagem.errors }}
+          </label>
+        </div>
+
+        <div class="ff-form-group-title">2. ATRIBUTOS DE COMBATE (0 A 100)</div>
+        <div class="ff-grid-5">
+          <label class="ff-field">
+            <span>DANO</span>
+            {{ form.dano }}
+            {{ form.dano.errors }}
+          </label>
+
+          <label class="ff-field">
+            <span>ALCANCE</span>
+            {{ form.alcance }}
+            {{ form.alcance.errors }}
+          </label>
+
+          <label class="ff-field">
+            <span>CADÊNCIA</span>
+            {{ form.cadencia }}
+            {{ form.cadencia.errors }}
+          </label>
+
+          <label class="ff-field">
+            <span>PRECISÃO</span>
+            {{ form.precisao }}
+            {{ form.precisao.errors }}
+          </label>
+
+          <label class="ff-field">
+            <span>CARREGADOR</span>
+            {{ form.carregador }}
+            {{ form.carregador.errors }}
+          </label>
+        </div>
+
+        <div class="ff-form-group-title">3. DESCRIÇÃO E ESTRATÉGIA</div>
+        <div class="ff-grid-2">
+          <label class="ff-field">
+            <span>DESCRIÇÃO</span>
+            {{ form.descricao }}
+            {{ form.descricao.errors }}
+          </label>
+
+          <label class="ff-field">
+            <span>DICA TÁTICA</span>
+            {{ form.dica_tatica }}
+            {{ form.dica_tatica.errors }}
+          </label>
+        </div>
+
+        <div class="ff-form-footer">
+          <a href="{% url 'loja:painel_produtos' %}" class="btn btn-tactical">Cancelar</a>
+          <button type="submit" class="btn btn-purchase">
+            {% if modo == "editar" %}Salvar alterações →{% else %}Cadastrar arma →{% endif %}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<style>
+  .ff-form-section {
+    padding: 56px 0 80px;
+  }
+
+  .ff-form-card {
+    max-width: 920px;
+    margin: 0 auto;
+    background: #0D1322;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-top: 3px solid #FF9F1C;
+    border-radius: 12px;
+    padding: 32px 36px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+  }
+
+  .ff-form-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    padding-bottom: 20px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .ff-form-head h1 {
+    margin: 6px 0 0;
+    color: #FFFFFF;
+    font-size: 1.65rem;
+  }
+
+  .ff-form-errors {
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-bottom: 18px;
+    background: rgba(239, 68, 68, 0.14);
+    border: 1px solid rgba(239, 68, 68, 0.45);
+    color: #FCA5A5;
+    font-size: 0.86rem;
+  }
+
+  .ff-form-group-title {
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 0.09em;
+    color: #FF9F1C;
+    margin: 22px 0 12px;
+  }
+
+  .ff-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .ff-grid-5 {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .ff-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .ff-field span {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    color: #CBD5E1;
+  }
+
+  .ff-field input,
+  .ff-field select,
+  .ff-field textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #070B14;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 0.9rem;
+    box-sizing: border-box;
+  }
+
+  .ff-field input,
+  .ff-field select {
+    height: 42px;
+  }
+
+  .ff-field input:focus,
+  .ff-field select:focus,
+  .ff-field textarea:focus {
+    outline: none;
+    border-color: #1E5BFF;
+  }
+
+  .ff-field .errorlist {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    color: #FCA5A5;
+    font-size: 0.76rem;
+  }
+
+  .ff-form-footer {
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  @media (max-width: 780px) {
+    .ff-form-card {
+      padding: 24px 20px;
+    }
+
+    .ff-grid-2,
+    .ff-grid-5 {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+{% include "loja/_footer.html" %}

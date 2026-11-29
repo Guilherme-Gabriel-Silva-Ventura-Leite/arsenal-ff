@@ -1,0 +1,31 @@
+<!-- Resultado da busca + atalhos + armas agrupadas por subcategoria.
+     Variáveis: grupos, q, total, acao, ancora -->
+{% if q and grupos %}
+<p class="busca__resultado">{{ total }} arma{{ total|pluralize }} encontrada{{ total|pluralize }} para <strong>“{{ q }}”</strong></p>
+{% endif %}
+
+{% if grupos %}
+<nav class="categorias" aria-label="Categorias de armas">
+  {% for grupo in grupos %}
+  <a href="#cat-{{ grupo.codigo }}">{{ grupo.titulo }}</a>
+  {% endfor %}
+</nav>
+{% endif %}
+
+{% for grupo in grupos %}
+<h3 class="categoria__titulo" id="cat-{{ grupo.codigo }}">{{ grupo.titulo }}</h3>
+<div class="cards">
+  {% for produto in grupo.produtos %}
+  {% include "loja/_card.html" %}
+  {% endfor %}
+</div>
+{% empty %}
+<div class="busca__vazio">
+  {% if q %}
+  <p>Nenhuma arma encontrada para <strong>“{{ q }}”</strong>. Tente outro nome, uma categoria (ex.: sniper) ou uma palavra da descrição.</p>
+  <a class="botao botao--secundario botao--pequeno" href="{{ acao }}{{ ancora }}">Ver todas as armas</a>
+  {% else %}
+  <p>Nenhum produto cadastrado ainda.</p>
+  {% endif %}
+</div>
+{% endfor %}

@@ -1,0 +1,328 @@
+{% load static %}
+{% include "loja/_header.html" with titulo="Confirmar E-mail" %}
+
+<section class="ff-verify-section">
+  <div class="shell">
+    <div class="ff-verify-card">
+
+      {% if status == "sucesso" %}
+        <div class="ff-verify-icon ff-icon-ok">✓</div>
+        <span class="eyebrow">— CONTA ATIVADA</span>
+        <h1>E-MAIL CONFIRMADO!</h1>
+        <p class="ff-verify-msg ff-msg-ok">
+          {{ mensagem_feedback }}
+        </p>
+
+        <a href="{% url 'loja:index' %}" class="btn btn-purchase ff-verify-btn">
+          Ir para o Arsenal →
+        </a>
+
+      {% else %}
+        <div class="ff-verify-icon ff-icon-mail">✉️</div>
+        <span class="eyebrow">— VERIFICAÇÃO DE SEGURANÇA</span>
+        <h1>CONFIRME SEU E-MAIL</h1>
+        <p class="ff-verify-sub">
+          Enviamos um código de 6 dígitos para <strong>{{ email_pendente }}</strong>. Digite-o abaixo para ativar sua conta.
+        </p>
+
+        {% if status == "erro" %}
+          <div class="ff-verify-alert ff-alert-err">
+            <strong>Falha na verificação:</strong> {{ mensagem_feedback }}
+            <div class="ff-err-actions">
+              <a href="#campo-codigo" onclick="document.getElementById('campo-codigo').value=''; document.getElementById('campo-codigo').focus(); return false;">
+                ↻ Repetir código
+              </a>
+              <form method="post" style="display:inline;">
+                {% csrf_token %}
+                <input type="hidden" name="acao" value="sair">
+                <button type="submit" class="ff-btn-sair-inline">✕ Sair e cancelar</button>
+              </form>
+            </div>
+          </div>
+        {% elif mensagem_feedback %}
+          <div class="ff-verify-alert ff-alert-info">
+            {{ mensagem_feedback }}
+          </div>
+        {% endif %}
+
+        <form method="post" class="ff-verify-form">
+          {% csrf_token %}
+          <input type="hidden" name="acao" value="confirmar">
+
+          <label class="ff-verify-field">
+            <span>CÓDIGO DE 6 DÍGITOS</span>
+            <input
+              id="campo-codigo"
+              type="text"
+              name="codigo"
+              maxlength="6"
+              inputmode="numeric"
+              pattern="[0-9]{6}"
+              placeholder="000000"
+              required
+              autofocus
+            >
+          </label>
+
+          <button type="submit" class="btn btn-purchase ff-verify-btn">
+            Confirmar código →
+          </button>
+        </form>
+
+        <div class="ff-verify-footer">
+          <form method="post" id="form-reenviar">
+            {% csrf_token %}
+            <input type="hidden" name="acao" value="reenviar">
+            <button
+              type="submit"
+              id="btn-reenviar"
+              class="ff-link-reenviar"
+              data-restante="{{ segundos_restantes|default:0 }}"
+              {% if segundos_restantes > 0 %}disabled{% endif %}
+            >
+              {% if segundos_restantes > 0 %}
+                Aguarde {{ segundos_restantes }}s para reenviar
+              {% else %}
+                ↻ Reenviar código
+              {% endif %}
+            </button>
+          </form>
+
+          <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="acao" value="sair">
+            <button type="submit" class="ff-link-sair">✕ Sair</button>
+          </form>
+        </div>
+      {% endif %}
+
+    </div>
+  </div>
+</section>
+
+<style>
+  .ff-verify-section {
+    padding: 64px 0 88px;
+  }
+
+  .ff-verify-card {
+    max-width: 460px;
+    margin: 0 auto;
+    background: #0D1322;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-top: 3px solid #FF9F1C;
+    border-radius: 12px;
+    padding: 36px 32px;
+    text-align: center;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  }
+
+  .ff-verify-icon {
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 14px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    font-weight: 800;
+  }
+
+  .ff-icon-mail {
+    background: rgba(255, 159, 28, 0.14);
+    border: 1px solid rgba(255, 159, 28, 0.45);
+  }
+
+  .ff-icon-ok {
+    background: rgba(34, 197, 94, 0.16);
+    border: 1px solid rgba(34, 197, 94, 0.5);
+    color: #86EFAC;
+  }
+
+  .ff-verify-card h1 {
+    margin: 8px 0 12px;
+    font-size: 1.6rem;
+    color: #FFFFFF;
+  }
+
+  .ff-verify-sub {
+    margin: 0 0 22px;
+    color: #9AA5B8;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+
+  .ff-verify-sub strong {
+    color: #FF9F1C;
+  }
+
+  .ff-msg-ok {
+    margin: 0 0 24px;
+    padding: 14px;
+    border-radius: 8px;
+    background: rgba(34, 197, 94, 0.12);
+    border: 1px solid rgba(34, 197, 94, 0.35);
+    color: #BBF7D0;
+    font-size: 0.93rem;
+    line-height: 1.5;
+  }
+
+  .ff-verify-alert {
+    padding: 12px 14px;
+    border-radius: 8px;
+    margin-bottom: 18px;
+    font-size: 0.86rem;
+    line-height: 1.5;
+    text-align: left;
+  }
+
+  .ff-alert-err {
+    background: rgba(239, 68, 68, 0.14);
+    border: 1px solid rgba(239, 68, 68, 0.45);
+    color: #FCA5A5;
+  }
+
+  .ff-alert-info {
+    background: rgba(30, 91, 255, 0.14);
+    border: 1px solid rgba(30, 91, 255, 0.45);
+    color: #93C5FD;
+  }
+
+  .ff-err-actions {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(239, 68, 68, 0.25);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .ff-err-actions a {
+    color: #FF9F1C;
+    font-weight: 700;
+    font-size: 0.84rem;
+  }
+
+  .ff-btn-sair-inline {
+    background: none;
+    border: none;
+    color: #FCA5A5;
+    font-weight: 700;
+    font-size: 0.84rem;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .ff-btn-sair-inline:hover {
+    text-decoration: underline;
+  }
+
+  .ff-verify-form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .ff-verify-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .ff-verify-field span {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #CBD5E1;
+  }
+
+  .ff-verify-field input {
+    width: 100%;
+    height: 52px;
+    border-radius: 8px;
+    background: #070B14;
+    border: 1px solid rgba(255, 159, 28, 0.55);
+    color: #FFFFFF;
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: 10px;
+    text-align: center;
+    box-sizing: border-box;
+  }
+
+  .ff-verify-field input:focus {
+    outline: none;
+    border-color: #FF9F1C;
+    box-shadow: 0 0 0 3px rgba(255, 159, 28, 0.16);
+  }
+
+  .ff-verify-btn {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .ff-verify-footer {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .ff-link-reenviar {
+    background: none;
+    border: none;
+    color: #FF9F1C;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .ff-link-reenviar:disabled {
+    color: #64748B;
+    cursor: not-allowed;
+    opacity: 0.75;
+  }
+
+  .ff-link-sair {
+    background: none;
+    border: none;
+    color: #9AA5B8;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .ff-link-sair:hover {
+    color: #EF4444;
+  }
+</style>
+
+<script>
+  (function () {
+    const btn = document.getElementById("btn-reenviar");
+    if (!btn) return;
+
+    let restante = parseInt(btn.dataset.restante || "0", 10);
+    if (restante <= 0) return;
+
+    btn.disabled = true;
+    const timer = setInterval(() => {
+      restante -= 1;
+      if (restante <= 0) {
+        clearInterval(timer);
+        btn.disabled = false;
+        btn.textContent = "↻ Reenviar código";
+      } else {
+        btn.textContent = `Aguarde ${restante}s para reenviar`;
+      }
+    }, 1000);
+  })();
+</script>
+
+{% include "loja/_footer.html" %}

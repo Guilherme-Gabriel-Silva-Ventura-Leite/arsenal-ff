@@ -1,0 +1,355 @@
+{% load static %}
+{% include "loja/_header.html" with titulo="Carrinho" %}
+
+<style>
+  .cart-shell {
+    padding-top: 40px;
+    padding-bottom: 64px;
+  }
+
+  .cart-header {
+    margin-bottom: 28px;
+  }
+
+  .cart-header h1 {
+    margin: 0 0 8px;
+  }
+
+  .cart-header p {
+    margin: 0;
+    color: #9AA5B8;
+  }
+
+  .cart-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(300px, 1fr);
+    gap: 32px;
+    align-items: start;
+  }
+
+  @media (max-width: 900px) {
+    .cart-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .cart-items {
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .cart-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 22px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    flex-wrap: wrap;
+  }
+
+  .cart-item-info {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    min-width: 220px;
+    flex: 1;
+  }
+
+  .cart-item-thumb {
+    width: 82px;
+    height: 82px;
+    border-radius: 8px;
+    overflow: hidden;
+    flex-shrink: 0;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: #0D1322;
+  }
+
+  .cart-item-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .cart-item-meta small {
+    display: block;
+    color: #1E5BFF;
+    font-weight: 700;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    margin-bottom: 2px;
+  }
+
+  .cart-item-meta h3 {
+    margin: 0 0 4px;
+    font-size: 1.25rem;
+  }
+
+  .cart-item-meta span {
+    color: #9AA5B8;
+    font-size: 0.85rem;
+  }
+
+  .cart-item-actions {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+
+  .cart-item-subtotal {
+    font-family: "Rajdhani", sans-serif;
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: #FF9F1C;
+    min-width: 105px;
+    text-align: right;
+  }
+
+  .qty-group {
+    display: inline-flex;
+    align-items: center;
+    background: #0D1322;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  .qty-group form {
+    margin: 0;
+  }
+
+  .qty-btn {
+    width: 36px;
+    height: 36px;
+    background: transparent;
+    border: none;
+    color: #FFFFFF;
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .qty-btn:hover {
+    background: rgba(30, 91, 255, 0.25);
+    color: #FF9F1C;
+  }
+
+  .qty-value {
+    min-width: 38px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: #FFFFFF;
+    border-left: 1px solid rgba(255, 255, 255, 0.1);
+    border-right: 1px solid rgba(255, 255, 255, 0.1);
+    background: #070B14;
+  }
+
+  .remove-btn {
+    width: 36px;
+    height: 36px;
+    background: #0D1322;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 6px;
+    color: #9AA5B8;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+  }
+
+  .remove-btn:hover {
+    border-color: #FF4D4F;
+    color: #FF4D4F;
+    background: rgba(255, 77, 79, 0.1);
+  }
+
+  .cart-continue {
+    margin-top: 22px;
+  }
+
+  .cart-summary {
+    background: #0D1322;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    padding: 26px 24px;
+  }
+
+  .cart-summary h2 {
+    margin: 0 0 20px;
+  }
+
+  .summary-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    color: #9AA5B8;
+  }
+
+  .summary-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 0;
+    margin-bottom: 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .summary-total strong {
+    font-family: "Rajdhani", sans-serif;
+    font-size: 1.75rem;
+    color: #FF9F1C;
+  }
+
+  .checkout-form label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: #E2E8F0;
+  }
+
+  .checkout-form input {
+    width: 100%;
+    padding: 11px 14px;
+    margin-bottom: 16px;
+    background: #070B14;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 6px;
+    color: #FFFFFF;
+    font-family: inherit;
+  }
+
+  .checkout-form input:focus {
+    outline: none;
+    border-color: #1E5BFF;
+  }
+
+  .checkout-form button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .checkout-note {
+    margin: 12px 0 0;
+    font-size: 0.78rem;
+    color: #7D889C;
+  }
+
+  .cart-empty {
+    background: #0D1322;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+    padding: 48px 24px;
+    text-align: center;
+  }
+
+  .cart-empty p {
+    color: #9AA5B8;
+    margin: 0 0 20px;
+  }
+</style>
+
+<div class="shell cart-shell">
+  <div class="cart-header">
+    <h1>SEU CARRINHO.</h1>
+    {% if itens %}
+      <p>{{ total_itens }} {% if total_itens == 1 %}item selecionado{% else %}itens selecionados{% endif %} para a próxima partida.</p>
+    {% else %}
+      <p>Seu loadout ainda está vazio.</p>
+    {% endif %}
+  </div>
+
+  {% if itens %}
+    <div class="cart-grid">
+      <div>
+        <div class="cart-items">
+          {% for item in itens %}
+            <div class="cart-row">
+              <div class="cart-item-info">
+                <a class="cart-item-thumb" href="{% url 'loja:produto' item.produto.id %}">
+                  <img src="{% static item.produto.imagem %}" alt="{{ item.produto.nome }}">
+                </a>
+                <div class="cart-item-meta">
+                  <small>{{ item.produto.subcategoria|upper }}</small>
+                  <h3><a href="{% url 'loja:produto' item.produto.id %}">{{ item.produto.nome }}</a></h3>
+                  <span>{{ item.quantidade }} × R$ {{ item.produto.preco|floatformat:2 }}</span>
+                </div>
+              </div>
+
+              <div class="cart-item-actions">
+                <strong class="cart-item-subtotal">R$ {{ item.subtotal|floatformat:2 }}</strong>
+
+                <!-- Controle completo: diminuir (-), quantidade atual e aumentar (+) -->
+                <div class="qty-group" aria-label="Controle de quantidade de {{ item.produto.nome }}">
+                  <form method="post" action="{% url 'loja:diminuir' item.produto.id %}">
+                    {% csrf_token %}
+                    <button class="qty-btn" type="submit" title="Diminuir quantidade" aria-label="Diminuir quantidade">−</button>
+                  </form>
+
+                  <span class="qty-value">{{ item.quantidade }}</span>
+
+                  <form method="post" action="{% url 'loja:adicionar' item.produto.id %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="quantidade" value="1">
+                    <button class="qty-btn" type="submit" title="Aumentar quantidade" aria-label="Aumentar quantidade">+</button>
+                  </form>
+                </div>
+
+                <!-- Botão para remover o item inteiro -->
+                <form method="post" action="{% url 'loja:remover' item.produto.id %}" style="margin: 0;">
+                  {% csrf_token %}
+                  <button class="remove-btn" type="submit" title="Remover item" aria-label="Remover {{ item.produto.nome }}">×</button>
+                </form>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+
+        <div class="cart-continue">
+          <a class="btn btn-tactical" href="{% url 'loja:catalogo' %}">Continuar explorando →</a>
+        </div>
+      </div>
+
+      <aside class="cart-summary">
+        <h2>RESUMO DO LOADOUT</h2>
+
+        <div class="summary-line">
+          <span>Subtotal ({{ total_itens }} {% if total_itens == 1 %}item{% else %}itens{% endif %})</span>
+          <span>R$ {{ total|floatformat:2 }}</span>
+        </div>
+
+        <div class="summary-total">
+          <span>Total fictício</span>
+          <strong>R$ {{ total|floatformat:2 }}</strong>
+        </div>
+
+        <form class="checkout-form" method="post" action="{% url 'loja:finalizar' %}">
+          {% csrf_token %}
+          <label for="nome">Seu nome:</label>
+          <input id="nome" name="nome" type="text" placeholder="Como podemos te chamar?" required>
+
+          <label for="whatsapp">WhatsApp:</label>
+          <input id="whatsapp" name="whatsapp" type="text" placeholder="(11) 99999-9999" required>
+
+          <button class="btn btn-purchase" type="submit">Finalizar pedido →</button>
+          <p class="checkout-note">Pedido demonstrativo. Nenhuma cobrança será realizada.</p>
+        </form>
+      </aside>
+    </div>
+  {% else %}
+    <div class="cart-empty">
+      <p>Nenhuma arma adicionada ao carrinho até o momento.</p>
+      <a class="btn btn-purchase" href="{% url 'loja:catalogo' %}">Explorar catálogo →</a>
+    </div>
+  {% endif %}
+</div>
+
+{% include "loja/_footer.html" %}

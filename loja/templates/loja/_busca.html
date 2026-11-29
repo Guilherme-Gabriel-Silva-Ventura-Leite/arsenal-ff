@@ -1,0 +1,10 @@
+<!-- Barra de busca. Variáveis: acao (url), ancora (opcional), q (texto digitado), idbusca -->
+<div class="busca__caixa">
+  <form class="busca" method="get" action="{{ acao }}{{ ancora }}" role="search">
+    <label class="sr-only" for="{{ idbusca }}">Buscar arma</label>
+    <input type="search" id="{{ idbusca }}" name="q" value="{{ q }}" maxlength="80"
+           placeholder="Busque por nome, categoria ou palavra-chave (ex.: silenciador)">
+    <button class="botao botao--laranja botao--pequeno" type="submit">Buscar</button>
+    {% if q %}<a class="link" href="{{ acao }}{{ ancora }}">Limpar</a>{% endif %}
+  </form>
+</div>

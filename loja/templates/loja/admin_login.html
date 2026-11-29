@@ -1,0 +1,181 @@
+{% load static %}
+{% include "loja/_header.html" with titulo="Acesso Administrativo" %}
+
+<section class="ff-admin-auth">
+  <div class="shell">
+    <div class="ff-admin-card">
+      <div class="ff-admin-top">
+        <span class="ff-admin-badge">🔒 ÁREA RESTRITA • OPERADOR</span>
+        <h1>PAINEL DE COMANDO</h1>
+        <p>Acesso exclusivo para administradores gerenciarem o catálogo, preços e estoque do Arsenal FF.</p>
+      </div>
+
+      {% if messages %}
+        {% for message in messages %}
+          <div class="ff-admin-alert ff-alert-error">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+
+      {% if erro %}
+        <div class="ff-admin-alert ff-alert-error">{{ erro }}</div>
+      {% endif %}
+
+      <form method="post" class="ff-admin-form">
+        {% csrf_token %}
+        <label class="ff-admin-field">
+          <span>USUÁRIO OU E-MAIL ADMIN</span>
+          <input type="text" name="identificador" placeholder="guiga ou seu@email.com" required autofocus>
+        </label>
+
+        <label class="ff-admin-field">
+          <div class="ff-admin-label-row">
+            <span>SENHA DE ACESSO</span>
+            <a href="{% url 'password_reset' %}">Recuperar senha</a>
+          </div>
+          <input type="password" name="password" placeholder="••••••••" required>
+        </label>
+
+        <button type="submit" class="btn btn-purchase ff-admin-submit">
+          Autenticar no painel →
+        </button>
+      </form>
+
+      <div class="ff-admin-footer">
+        <span>É um cliente da loja?</span>
+        <a href="{% url 'loja:login' %}">Ir para o login de usuário</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .ff-admin-auth {
+    padding: 64px 0 88px;
+  }
+
+  .ff-admin-card {
+    max-width: 460px;
+    margin: 0 auto;
+    background: #0D1322;
+    border: 1px solid rgba(255, 159, 28, 0.28);
+    border-top: 4px solid #FF9F1C;
+    border-radius: 12px;
+    padding: 34px 32px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  }
+
+  .ff-admin-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: rgba(255, 159, 28, 0.14);
+    border: 1px solid rgba(255, 159, 28, 0.4);
+    color: #FF9F1C;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    margin-bottom: 12px;
+  }
+
+  .ff-admin-top h1 {
+    margin: 0 0 8px;
+    font-size: 1.65rem;
+    color: #FFFFFF;
+  }
+
+  .ff-admin-top p {
+    margin: 0 0 22px;
+    color: #9AA5B8;
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  .ff-admin-alert {
+    padding: 11px 14px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+    font-size: 0.85rem;
+  }
+
+  .ff-alert-error {
+    background: rgba(239, 68, 68, 0.14);
+    border: 1px solid rgba(239, 68, 68, 0.45);
+    color: #FCA5A5;
+  }
+
+  .ff-admin-form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .ff-admin-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .ff-admin-field span {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #CBD5E1;
+  }
+
+  .ff-admin-label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .ff-admin-label-row a {
+    font-size: 0.78rem;
+    color: #9AA5B8;
+  }
+
+  .ff-admin-label-row a:hover {
+    color: #FF9F1C;
+  }
+
+  .ff-admin-field input {
+    width: 100%;
+    height: 44px;
+    padding: 0 14px;
+    border-radius: 8px;
+    background: #070B14;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 0.94rem;
+    box-sizing: border-box;
+  }
+
+  .ff-admin-field input:focus {
+    outline: none;
+    border-color: #FF9F1C;
+  }
+
+  .ff-admin-submit {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .ff-admin-footer {
+    margin-top: 22px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.84rem;
+    color: #9AA5B8;
+  }
+
+  .ff-admin-footer a {
+    color: #FF9F1C;
+    font-weight: 700;
+  }
+</style>
+
+{% include "loja/_footer.html" %}

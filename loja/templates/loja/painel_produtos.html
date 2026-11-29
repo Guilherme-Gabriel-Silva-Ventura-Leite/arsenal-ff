@@ -1,0 +1,345 @@
+{% load static %}
+{% include "loja/_header.html" with titulo="Painel do Arsenal" %}
+
+<section class="ff-admin-section">
+  <div class="shell">
+    <div class="ff-admin-top">
+      <div>
+        <span class="eyebrow">— ADMINISTRAÇÃO DO ARSENAL</span>
+        <h1>GERENCIAR ARMAS</h1>
+        <p>Cadastre novos equipamentos, atualize preços ou edite atributos direto pelo site.</p>
+      </div>
+      <div class="ff-admin-top-actions">
+        <a href="{% url 'loja:painel_produto_criar' %}" class="btn btn-purchase">+ Nova arma</a>
+      </div>
+    </div>
+
+    {% if messages %}
+      {% for message in messages %}
+      <div class="ff-admin-toast">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+
+    <div class="ff-admin-stats">
+      <div class="ff-stat-box">
+        <span>TOTAL NO CATÁLOGO</span>
+        <strong>{{ total_geral }} armas</strong>
+      </div>
+      <div class="ff-stat-box">
+        <span>EXIBINDO AGORA</span>
+        <strong>{{ produtos|length }} {% if produtos|length == 1 %}item{% else %}itens{% endif %}</strong>
+      </div>
+      <div class="ff-stat-box">
+        <span>CATEGORIAS ATIVAS</span>
+        <strong>{{ categorias|length }}</strong>
+      </div>
+    </div>
+
+    <form class="ff-admin-filters" method="get">
+      <input type="search" name="q" value="{{ q }}" placeholder="Buscar por nome ou munição...">
+      <select name="categoria">
+        <option value="">Todas as categorias</option>
+        {% for chave, nome in categorias %}
+        <option value="{{ chave }}" {% if categoria_atual == chave %}selected{% endif %}>{{ nome }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-tactical">Filtrar</button>
+      {% if q or categoria_atual %}
+      <a href="{% url 'loja:painel_produtos' %}" class="ff-clear-filter">Limpar</a>
+      {% endif %}
+    </form>
+
+    <div class="ff-admin-table-wrap">
+      <table class="ff-admin-table">
+        <thead>
+          <tr>
+            <th>ARMA</th>
+            <th>CATEGORIA</th>
+            <th>ATRIBUTOS</th>
+            <th>PREÇO</th>
+            <th>AÇÕES</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in produtos %}
+          <tr>
+            <td>
+              <div class="ff-admin-weapon">
+                <img src="{% static p.imagem %}" alt="{{ p.nome }}" onerror="this.style.display='none'">
+                <div>
+                  <a href="{% url 'loja:produto' p.id %}">{{ p.nome }} ↗</a>
+                  <small>{{ p.distancia_ideal }} · {{ p.tipo_municao }}</small>
+                </div>
+              </div>
+            </td>
+            <td><span class="ff-cat-badge">{{ p.get_subcategoria_display }}</span></td>
+            <td class="ff-stats-cell">
+              <span>Dano <strong>{{ p.dano }}</strong></span>
+              <span>Alc <strong>{{ p.alcance }}</strong></span>
+              <span>Cad <strong>{{ p.cadencia }}</strong></span>
+            </td>
+            <td class="ff-price-cell">R$ {{ p.preco|floatformat:2 }}</td>
+            <td>
+              <div class="ff-row-actions">
+                <a href="{% url 'loja:painel_produto_editar' p.id %}" class="ff-btn-edit">Editar</a>
+                <form method="post" action="{% url 'loja:painel_produto_excluir' p.id %}" onsubmit="return confirm('Tem a certeza de que pretende excluir {{ p.nome }}?');">
+                  {% csrf_token %}
+                  <button type="submit" class="ff-btn-del">Excluir</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="5" class="ff-empty-row">Nenhuma arma encontrada com os filtros atuais.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<style>
+  .ff-admin-section {
+    padding: 56px 0 80px;
+  }
+
+  .ff-admin-top {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+
+  .ff-admin-top h1 {
+    margin: 6px 0;
+    color: #FFFFFF;
+  }
+
+  .ff-admin-top p {
+    margin: 0;
+    color: #9AA5B8;
+  }
+
+  .ff-admin-toast {
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    background: rgba(34, 197, 94, 0.14);
+    border: 1px solid rgba(34, 197, 94, 0.45);
+    color: #86EFAC;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  .ff-admin-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  .ff-stat-box {
+    background: #0D1322;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-top: 2px solid #1E5BFF;
+    border-radius: 10px;
+    padding: 16px 20px;
+  }
+
+  .ff-stat-box span {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #7D889C;
+    margin-bottom: 6px;
+  }
+
+  .ff-stat-box strong {
+    font-size: 1.3rem;
+    color: #FFFFFF;
+  }
+
+  .ff-admin-filters {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+
+  .ff-admin-filters input,
+  .ff-admin-filters select {
+    height: 42px;
+    padding: 0 14px;
+    border-radius: 8px;
+    background: #0D1322;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 0.88rem;
+  }
+
+  .ff-admin-filters input {
+    flex: 1;
+    min-width: 220px;
+  }
+
+  .ff-clear-filter {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 14px;
+    color: #9AA5B8;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .ff-admin-table-wrap {
+    background: #0D1322;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    overflow-x: auto;
+  }
+
+  .ff-admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+  }
+
+  .ff-admin-table th {
+    padding: 14px 18px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #7D889C;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    background: #090E1A;
+  }
+
+  .ff-admin-table td {
+    padding: 14px 18px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    vertical-align: middle;
+  }
+
+  .ff-admin-table tr:last-child td {
+    border-bottom: none;
+  }
+
+  .ff-admin-weapon {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .ff-admin-weapon img {
+    width: 54px;
+    height: 38px;
+    object-fit: contain;
+    background: #070B14;
+    border-radius: 6px;
+    padding: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .ff-admin-weapon a {
+    display: block;
+    font-weight: 700;
+    color: #FFFFFF;
+  }
+
+  .ff-admin-weapon a:hover {
+    color: #FF9F1C;
+  }
+
+  .ff-admin-weapon small {
+    color: #7D889C;
+    font-size: 0.78rem;
+  }
+
+  .ff-cat-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(30, 91, 255, 0.16);
+    border: 1px solid rgba(30, 91, 255, 0.4);
+    color: #93B4FF;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  .ff-stats-cell {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 0.8rem;
+    color: #9AA5B8;
+  }
+
+  .ff-stats-cell strong {
+    color: #FFFFFF;
+  }
+
+  .ff-price-cell {
+    font-weight: 800;
+    color: #FF9F1C;
+    white-space: nowrap;
+  }
+
+  .ff-row-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .ff-btn-edit,
+  .ff-btn-del {
+    padding: 7px 12px;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+  }
+
+  .ff-btn-edit {
+    background: rgba(30, 91, 255, 0.18);
+    border: 1px solid rgba(30, 91, 255, 0.5);
+    color: #93B4FF;
+  }
+
+  .ff-btn-edit:hover {
+    background: #1E5BFF;
+    color: #FFFFFF;
+  }
+
+  .ff-btn-del {
+    background: rgba(239, 68, 68, 0.14);
+    border: 1px solid rgba(239, 68, 68, 0.45);
+    color: #FCA5A5;
+  }
+
+  .ff-btn-del:hover {
+    background: #EF4444;
+    color: #FFFFFF;
+  }
+
+  .ff-empty-row {
+    text-align: center;
+    padding: 36px 16px !important;
+    color: #9AA5B8;
+  }
+
+  @media (max-width: 720px) {
+    .ff-admin-stats {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+{% include "loja/_footer.html" %}

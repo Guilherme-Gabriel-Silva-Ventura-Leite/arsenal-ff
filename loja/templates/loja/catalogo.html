@@ -1,0 +1,9 @@
+{% load static %}
+{% include "loja/_header.html" with titulo="Catálogo" %}
+
+<div class="shell page-content"><div class="breadcrumb"><a href="{% url 'loja:index' %}">Início</a> → Catálogo</div><div class="page-title"><span class="eyebrow">— ENCONTRE SEU LOADOUT</span><h1>O ARSENAL COMPLETO<span>.</span></h1><p>53 armas. 9 categorias. Uma escolha que muda o jogo.</p></div>
+<!-- GET mantém a pesquisa compartilhável pela URL, sem alterar dados. -->
+<form class="catalog-search" method="get" action="{% url 'loja:catalogo' %}"><label class="sr-only" for="busca">Pesquisar armas</label><input id="busca" name="q" value="{{ q }}" placeholder="Busque sua arma, categoria ou estilo de jogo..."><button class="btn btn-purchase" type="submit">Buscar →</button></form><nav class="category-nav" aria-label="Subcategorias">{% for grupo in grupos %}<a href="{% url 'loja:catalogo' %}?q={{ q|urlencode }}#{{ grupo.id }}">{{ grupo.id|upper }} <span>{{ grupo.produtos|length }}</span></a>{% endfor %}</nav><div class="catalog-toolbar"><span><strong>{{ quantidade }}</strong> armas {% if q %}para “{{ q }}”{% else %}disponíveis{% endif %}</span></div>
+{% for grupo in grupos %}<section class="catalog-category" id="{{ grupo.id }}"><div class="category-heading"><span>{{ grupo.id|upper }}</span><h2>{{ grupo.nome }}</h2><small>{{ grupo.produtos|length }} ARMAS</small></div><div class="catalog-grid">{% for produto in grupo.produtos %}{% include 'loja/_card.html' %}{% endfor %}</div></section>{% empty %}<div class="empty-state"><h2>Nenhuma arma na mira.</h2><p>Tente outro nome ou uma categoria diferente.</p><a class="btn btn-purchase" href="{% url 'loja:catalogo' %}">Ver todo o arsenal →</a></div>{% endfor %}</div>
+
+{% include "loja/_footer.html" %}

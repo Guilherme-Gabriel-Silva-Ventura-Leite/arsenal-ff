@@ -1,0 +1,351 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Arsenal FF{% endblock %} | Armas para vencer a partida.</title>
+  <meta name="description" content="Loja conceito acadêmica do universo Free Fire. Itens fictícios, sem venda real.">
+  <link rel="icon" type="image/png" href="{% static 'loja/img/favicon.png' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'loja/css/estilo.css' %}">
+
+  <style>
+    /* =========================================================
+       ANIMAÇÕES TÁTICAS - ARSENAL FF
+       ========================================================= */
+
+    /* 1. Indicador pulsante no topo */
+    @keyframes radarPulso {
+      0%, 100% { opacity: 1; text-shadow: 0 0 8px #FF9F1C; }
+      50% { opacity: 0.35; text-shadow: none; }
+    }
+
+    .topline span:first-child {
+      animation: radarPulso 2s infinite ease-in-out;
+    }
+
+    /* 2. Cabeçalho com vidro fosco e sombra ao rolar */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: box-shadow 0.3s ease;
+    }
+
+    .site-header.rolando {
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+    }
+
+    /* 3. Cards 3D com holofote azul seguindo o mouse */
+    .weapon-card {
+      position: relative;
+      overflow: hidden;
+      transform-style: preserve-3d;
+      will-change: transform;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.3s ease,
+                  border-color 0.3s ease !important;
+    }
+
+    .weapon-card.movendo {
+      transition: box-shadow 0.2s ease, border-color 0.2s ease !important;
+    }
+
+    .weapon-card:hover {
+      border-color: #1E5BFF !important;
+      box-shadow: 0 14px 34px rgba(30, 91, 255, 0.32), 0 0 14px rgba(255, 159, 28, 0.22) !important;
+    }
+
+    .weapon-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        260px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+        rgba(30, 91, 255, 0.26),
+        rgba(255, 159, 28, 0.08) 45%,
+        transparent 75%
+      );
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .weapon-card:hover::after {
+      opacity: 1;
+    }
+
+    .weapon-card img {
+      transition: transform 0.35s ease;
+    }
+
+    .weapon-card:hover img {
+      transform: scale(1.06);
+    }
+
+    .weapon-card .weapon-category {
+      transition: background-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .weapon-card:hover .weapon-category {
+      background-color: #1E5BFF;
+      color: #FFFFFF;
+      box-shadow: 0 0 12px rgba(30, 91, 255, 0.7);
+    }
+
+    .weapon-card-bottom span {
+      display: inline-block;
+      transition: transform 0.25s ease, color 0.25s ease;
+    }
+
+    .weapon-card:hover .weapon-card-bottom span {
+      color: #FF9F1C;
+      transform: translate(3px, -2px);
+    }
+
+    /* 4. Barras da Ficha Técnica com preenchimento e feixe de luz */
+    @keyframes brilhoBarra {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(260%); }
+    }
+
+    .ff-barra-progresso {
+      position: relative;
+      overflow: hidden;
+      transition: width 1.2s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    }
+
+    .ff-barra-progresso::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 45%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+      animation: brilhoBarra 2.2s infinite ease-in-out;
+    }
+
+    /* 5. Botões e contador do carrinho */
+    .btn-purchase {
+      transition: transform 0.2s ease, box-shadow 0.25s ease, filter 0.2s ease;
+    }
+
+    .btn-purchase:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 22px rgba(255, 159, 28, 0.45);
+      filter: brightness(1.06);
+    }
+
+    @keyframes pulsoCarrinho {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.18); box-shadow: 0 0 10px rgba(255, 159, 28, 0.75); }
+    }
+
+    .cart-count.tem-itens {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      animation: pulsoCarrinho 2s infinite ease-in-out;
+    }
+
+    /* 6. Entrada suave dos cards ao rolar */
+    .ff-revelar {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
+
+    .ff-revelar.visivel {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="topline">
+    <div class="shell">
+      <span>● SEU LOADOUT. SUAS REGRAS.</span>
+      <span>UNIVERSO FREE FIRE / LOJA CONCEITO</span>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a href="{% url 'loja:index' %}">{% include 'loja/_logo.html' %}</a>
+      <nav class="main-nav" aria-label="Menu principal">
+        <a href="{% url 'loja:index' %}">Início</a>
+        <a href="{% url 'loja:catalogo' %}">Catálogo</a>
+        <a href="{% url 'loja:carrinho' %}">Carrinho <span class="cart-count">{{ total_itens_carrinho }}</span></a>
+      </nav>
+      <a class="btn btn-purchase header-cta" href="{% url 'loja:catalogo' %}">Montar meu arsenal ↗</a>
+    </div>
+  </header>
+
+  <main>{% block conteudo %}{% endblock %}</main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <a href="{% url 'loja:index' %}">{% include 'loja/_logo.html' %}</a>
+      <p>Um arsenal de possibilidades. Uma só missão: vencer.</p>
+      <span>PROJETO ACADÊMICO · ITENS VIRTUAIS FICTÍCIOS</span>
+    </div>
+    <div class="shell footer-bottom">
+      <span>© 2026 Arsenal FF. Loja conceito, sem compras reais.</span>
+      <span>Não afiliada à Garena ou ao Free Fire.</span>
+    </div>
+  </footer>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      // 1. Sombra no cabeçalho ao rolar
+      const header = document.querySelector(".site-header");
+      if (header) {
+        window.addEventListener("scroll", () => {
+          header.classList.toggle("rolando", window.scrollY > 15);
+        });
+      }
+
+      // 2. Pulso no contador do carrinho
+      const contadorCarrinho = document.querySelector(".cart-count");
+      if (contadorCarrinho && parseInt(contadorCarrinho.textContent.trim(), 10) > 0) {
+        contadorCarrinho.classList.add("tem-itens");
+      }
+
+      // 3. Função que anima os números subindo de 0 até o valor real
+      function animarNumeroSubindo(elemento, duracao = 1200) {
+        if (elemento.dataset.animado === "true") return;
+        elemento.dataset.animado = "true";
+
+        const walker = document.createTreeWalker(elemento, NodeFilter.SHOW_TEXT);
+        let noAlvo = null;
+        let match = null;
+
+        while (walker.nextNode()) {
+          const encontrado = walker.currentNode.nodeValue.match(/(\d+(?:[.,]\d+)?)/);
+          if (encontrado) {
+            noAlvo = walker.currentNode;
+            match = encontrado;
+            break;
+          }
+        }
+
+        if (!noAlvo || !match) return;
+
+        const textoOriginal = noAlvo.nodeValue;
+        const numeroTexto = match[1];
+        const usaVirgula = numeroTexto.includes(",");
+        const casasDecimais = (numeroTexto.split(/[.,]/)[1] || "").length;
+        const valorFinal = parseFloat(numeroTexto.replace(",", "."));
+
+        if (isNaN(valorFinal) || valorFinal <= 0) return;
+
+        const inicio = performance.now();
+
+        function atualizarFrame(agora) {
+          const progresso = Math.min((agora - inicio) / duracao, 1);
+          const curva = 1 - Math.pow(1 - progresso, 4);
+          const valorAtual = valorFinal * curva;
+
+          let formatado = casasDecimais > 0
+            ? valorAtual.toFixed(casasDecimais)
+            : Math.round(valorAtual).toString();
+
+          if (usaVirgula) formatado = formatado.replace(".", ",");
+
+          noAlvo.nodeValue = textoOriginal.replace(numeroTexto, formatado);
+
+          if (progresso < 1) {
+            requestAnimationFrame(atualizarFrame);
+          } else {
+            noAlvo.nodeValue = textoOriginal;
+          }
+        }
+
+        requestAnimationFrame(atualizarFrame);
+      }
+
+      // 4. Localiza os números da Ficha Técnica (ex.: 61/100) mesmo com tags filhas
+      const elementosNumeros = [];
+      document.querySelectorAll("main *").forEach((el) => {
+        const texto = el.textContent.trim();
+        if (/^\d{1,3}\s*\/\s*100$/.test(texto)) {
+          const filhoComMesmoTexto = Array.from(el.children).some((filho) =>
+            /^\d{1,3}\s*\/\s*100$/.test(filho.textContent.trim())
+          );
+          if (!filhoComMesmoTexto) {
+            elementosNumeros.push(el);
+          }
+        }
+      });
+
+      // Localiza também números de destaque na página inicial (ex.: 53, 9, 2.4k+, 99.9%)
+      document.querySelectorAll("main strong, main b").forEach((el) => {
+        if (el.closest(".weapon-card")) return;
+        const txt = el.textContent.trim();
+        if (/^[+]?\d+(?:[.,]\d+)?\s*(?:k\+|k|\+|%)?$/i.test(txt)) {
+          elementosNumeros.push(el);
+        }
+      });
+
+      // 5. Localiza todas as barras de progresso da Ficha Técnica
+      const barrasProgresso = [];
+      document.querySelectorAll("main [style*='width']").forEach((barra) => {
+        if (barra.closest(".weapon-card")) return;
+        if (barra.style.width && barra.style.width.endsWith("%")) {
+          barra.dataset.larguraFinal = barra.style.width;
+          barra.classList.add("ff-barra-progresso");
+          barra.style.width = "0%";
+          barrasProgresso.push(barra);
+        }
+      });
+
+      // 6. Efeito 3D + holofote nos cards de armas
+      const cards = document.querySelectorAll(".weapon-card");
+      cards.forEach((card, indice) => {
+        card.classList.add("ff-revelar");
+        card.style.transitionDelay = `${(indice % 5) * 65}ms`;
+
+        card.addEventListener("mouseenter", () => {
+          card.style.transitionDelay = "0ms";
+          card.classList.add("movendo");
+        });
+
+        card.addEventListener("mousemove", (e) => {
+          const rect = card.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+
+          card.style.setProperty("--mouse-x", `${x}px`);
+          card.style.setProperty("--mouse-y", `${y}px`);
+
+          const rotateX = ((y / rect.height) - 0.5) * -10;
+          const rotateY = ((x / rect.width) - 0.5) * 10;
+
+          card.style.transform = `perspective(750px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-5px)`;
+        });
+
+        card.addEventListener("mouseleave", () => {
+          card.classList.remove("movendo");
+          card.style.transform = "perspective(750px) rotateX(0deg) rotateY(0deg) translateY(0)";
+        });
+      });
+
+      // 7. Dispara as animações quando entram na tela
+      const observador = new IntersectionObserver(
+        (entradas) => {
+          entradas.forEach((entrada) => {
+            if (!entrada.isIntersecting) return;
+            const alvo = entrada.target;
+
+            if (alvo.classList.contains("ff-revelar")) {
+              alvo.classList.add("visivel");
+            }
+
+            if (alvo.dataset.larguraFinal) {

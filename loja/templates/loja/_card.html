@@ -1,0 +1,3 @@
+{% load static %}
+<!-- O link envolve o card inteiro: qualquer área abre o detalhe do produto. -->
+<a class="weapon-card" href="{% url 'loja:produto' produto.id %}" aria-label="Ver {{ produto.nome }}"><div class="weapon-card-image"><img src="{% static produto.imagem %}" alt="Ilustração de {{ produto.get_subcategoria_display }}" loading="lazy"><span class="weapon-category">{{ produto.subcategoria|upper }}</span></div><div class="weapon-card-body"><div class="weapon-type">{{ produto.get_subcategoria_display }}</div><h3>{{ produto.nome }}</h3><p>{{ produto.descricao }}</p><div class="weapon-card-bottom"><strong>R$ {{ produto.preco|floatformat:2 }}</strong><span>Ver arma ↗</span></div></div></a>

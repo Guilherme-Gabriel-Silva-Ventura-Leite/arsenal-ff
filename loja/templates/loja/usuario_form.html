@@ -1,0 +1,108 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br"> <!-- Idioma português do Brasil -->
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Arsenal FF: loja de armas, skins e ofertas para Free Fire.">
+  <!-- Título da parte superior do navegador -->
+  <title>Criar conta | Arsenal FF</title>
+
+  <!-- Imagem que aparece na aba do navegador -->
+  <link rel="icon" type="image/png" href="{% static 'loja/img/favicon.png' %}">
+
+  <!-- Fontes do Google -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Rajdhani:wght@500;600;700&family=Russo+One&display=swap" rel="stylesheet">
+
+  <!-- Link para o CSS externo -->
+  <link rel="stylesheet" href="{% static 'loja/css/estilo.css' %}">
+</head>
+
+<body>
+
+  <!-- Cabeçalho. Repete nas demais páginas -->
+  <header class="topo">
+    <div class="container topo__conteudo">
+      <div class="topo__marca">
+        <h1 class="marca"> <!-- Título principal da página -->
+          <a href="{% url 'loja:index' %}" aria-label="Arsenal FF, página inicial">
+            <svg class="marca__simbolo" viewBox="0 0 48 48" aria-hidden="true">
+              <circle cx="24" cy="24" r="22" fill="#1E5BFF"/>
+              <circle cx="24" cy="24" r="12" fill="none" stroke="#ffffff" stroke-width="3"/>
+              <path d="M24 4v10M24 34v10M4 24h10M34 24h10" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="24" cy="24" r="3" fill="#FF9F1C"/>
+            </svg>
+            <span class="marca__nome">Arsenal FF</span>
+          </a>
+        </h1>
+        <h2 class="slogan">Armas para vencer a partida.</h2> <!-- Slogan da loja -->
+      </div>
+
+      <nav class="menu" aria-label="Menu principal"> <!-- Agrupa os links do menu de navegação -->
+        <a href="{% url 'loja:index' %}">Início</a>
+        <a href="{% url 'loja:catalogo' %}">Catálogo</a>
+        <a href="{% url 'loja:carrinho' %}">Carrinho</a>
+        <span class="menu__divisor" aria-hidden="true"></span>
+        <a class="botao botao--azul" href="{% url 'loja:cadastro' %}">Criar conta</a>
+        <a class="menu__entrar" href="{% url 'loja:login' %}">Entrar</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Conteúdo principal. Altera a cada página -->
+  <main class="page-auth">
+    <div class="auth-shell">
+      <div class="auth-card auth-card--form">
+        <div class="auth-card__visual">
+          <span class="eyebrow">New season</span>
+          <h2>Construa seu perfil e entre no jogo.</h2>
+          <p>Crie sua conta para acompanhar promoções, ofertas exclusivas e equipamentos premium.</p>
+        </div>
+
+        <form class="auth-form" method="post">
+          {% csrf_token %}
+          <div class="form-header">
+            <span class="eyebrow eyebrow--dark">Cadastro</span>
+            <h3>Criar conta</h3>
+          </div>
+
+          <div class="form-row">
+            <label>
+              <span>Nome</span>
+              <input type="text" name="nome" placeholder="Seu nome" required>
+            </label>
+            <label>
+              <span>Nickname</span>
+              <input type="text" name="nickname" placeholder="Seu nick" required>
+            </label>
+          </div>
+
+          <label>
+            <span>Email</span>
+            <input type="email" name="email" placeholder="seu@email.com" required>
+          </label>
+
+          <label>
+            <span>Senha</span>
+            <input type="password" name="password" placeholder="Crie uma senha" required>
+          </label>
+
+          <div class="form-actions">
+            <button class="botao botao--laranja" type="submit">Cadastrar</button>
+            <a class="link" href="{% url 'loja:login' %}">Já tenho conta</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <!-- Rodapé. Repete no fim de todas as páginas -->
+  <footer class="rodape">
+    <div class="container rodape__conteudo">
+      <p>©2026 Arsenal FF — Desenvolvido por Guilherme Leite</p>
+    </div>
+  </footer>
+</body>
+</html>

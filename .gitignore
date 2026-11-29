@@ -1,0 +1,10 @@
+db.sqlite3
+.local-secret-key
+__pycache__/
+*.pyc
+.venv/
+staticfiles/
+.env
+
+.email-pass
+.local-secret-key

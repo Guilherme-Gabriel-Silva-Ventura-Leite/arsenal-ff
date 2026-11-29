@@ -21,9 +21,11 @@ def normalizar(texto):
 
 def index(request):
     todos = list(Produto.objects.all())
-    nomes = ["AK47", "M4A1", "MP40", "M1887", "AWM"]
-    produtos = [p for p in todos if p.nome in nomes]
-    produtos.sort(key=lambda p: nomes.index(p.nome))
+    produtos = [p for p in todos if p.destaque]
+    if not produtos:
+        nomes = ["M4A1", "MP40", "M1887", "AWM"]
+        produtos = [p for p in todos if p.nome in nomes]
+        produtos.sort(key=lambda p: nomes.index(p.nome))
 
     por_nome = {normalizar(p.nome): p for p in todos}
 
@@ -124,7 +126,7 @@ def index(request):
         "loja/index.html",
         {
             "produtos": produtos,
-            "ak47": next((p for p in produtos if p.nome == "AK47"), None),
+            "ak47": produtos[0] if produtos else None,
             "promocoes": promocoes,
             "modos": modos,
         },
@@ -205,39 +207,12 @@ def remover(request, produto_id):
     return redirect("loja:carrinho")
 
 
-@require_POST
-def finalizar(request):
-    itens, total = montar_carrinho(request)
-    if not itens:
-        return redirect("loja:carrinho")
-    form = FinalizarForm(request.POST)
-    if not form.is_valid():
-        return render(request, "loja/carrinho.html", {"itens": itens, "total": total, "form": form}, status=400)
-    # Exibe os contatos apenas na sessão do próprio visitante, sem enviar mensagens.
-    request.session["pedido"] = {
-        "codigo": f"#FF-{random.randint(1000, 9999)}",
-        "nome": form.cleaned_data["nome"],
-        "whatsapp": form.cleaned_data["whatsapp"],
-        "total": str(total),
-        "itens": [
-            {
-                "nome": i["produto"].nome,
-                "categoria": i["produto"].subcategoria,
-                "quantidade": i["quantidade"],
-                "subtotal": str(i["subtotal"]),
-            }
-            for i in itens
-        ],
-    }
-    request.session["carrinho"] = {}
-    return redirect("loja:obrigado")
-
-
 def obrigado(request):
     pedido = request.session.get("pedido")
     if not pedido:
         return redirect("loja:catalogo")
     return render(request, "loja/obrigado.html", {"pedido": pedido})
+
 
 def login_view(request):
     if request.user.is_authenticated:
@@ -264,6 +239,7 @@ def login_view(request):
         erro = "E-mail ou senha inválidos."
 
     return render(request, "loja/login.html", {"erro": erro})
+
 
 def _enviar_codigo_verificacao(nome, email, codigo):
     mensagem_texto = (
@@ -416,19 +392,11 @@ def confirmar_cadastro_view(request):
         },
     )
 
+
 def logout_view(request):
     logout(request)
     request.session.pop("cliente_nome", None)
     return redirect("loja:index")
-
-def _verificar_admin(request):
-    if not request.user.is_authenticated:
-        messages.error(request, "Faça login com uma conta de administrador para acessar o painel.")
-        return redirect("loja:login")
-    if not request.user.is_staff:
-        messages.error(request, "Acesso negado: sua conta não tem permissão de administrador.")
-        return redirect("loja:index")
-    return None
 
 
 def painel_produtos(request):
@@ -498,6 +466,7 @@ def painel_produto_editar(request, produto_id):
         {"form": form, "modo": "editar", "produto": item},
     )
 
+
 @require_POST
 def painel_produto_excluir(request, produto_id):
     bloqueio = _verificar_admin(request)
@@ -509,6 +478,7 @@ def painel_produto_excluir(request, produto_id):
     item.delete()
     messages.success(request, f'Arma "{nome}" removida do arsenal.')
     return redirect("loja:painel_produtos")
+
 
 def admin_login_view(request):
     if request.user.is_authenticated and request.user.is_staff:
@@ -549,9 +519,11 @@ def _verificar_admin(request):
         return redirect("loja:index")
     return None
 
+
 @require_POST
 def finalizar(request):
-    if not request.user.is_authenticated: return redirect("loja:login")
+    if not request.user.is_authenticated:
+        return redirect("loja:login")
     itens, total = montar_carrinho(request)
     if not itens:
         return redirect("loja:carrinho")

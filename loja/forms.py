@@ -1,9 +1,21 @@
 """Validação dos dados de contato do pedido acadêmico."""
 from django import forms
 from .models import Produto
+
+
 class FinalizarForm(forms.Form):
-    nome = forms.CharField(max_length=100, label="Seu nome", widget=forms.TextInput(attrs={"placeholder": "Como podemos te chamar?", "autocomplete": "name"}))
-    whatsapp = forms.RegexField(regex=r"^[+() 0-9-]{10,20}$", label="WhatsApp", error_messages={"invalid": "Informe o telefone com DDD."}, widget=forms.TextInput(attrs={"type": "tel", "placeholder": "(11) 99999-9999", "autocomplete": "tel"}))
+    nome = forms.CharField(
+        max_length=100,
+        label="Seu nome",
+        widget=forms.TextInput(attrs={"placeholder": "Como podemos te chamar?", "autocomplete": "name"}),
+    )
+    whatsapp = forms.RegexField(
+        regex=r"^[+() 0-9-]{10,20}$",
+        label="WhatsApp",
+        error_messages={"invalid": "Informe o telefone com DDD."},
+        widget=forms.TextInput(attrs={"type": "tel", "placeholder": "(11) 99999-9999", "autocomplete": "tel"}),
+    )
+
 
 class ProdutoForm(forms.ModelForm):
     class Meta:
@@ -22,6 +34,7 @@ class ProdutoForm(forms.ModelForm):
             "carregador",
             "descricao",
             "dica_tatica",
+            "destaque",
         ]
         widgets = {
             "nome": forms.TextInput(attrs={"placeholder": "Ex.: AK47"}),

@@ -23,11 +23,15 @@ class Produto(models.Model):
     tipo_municao = models.CharField(max_length=80)
     dica_tatica = models.TextField()
     imagem = models.CharField(max_length=160)
+    destaque = models.BooleanField(default=False)
+
     class Meta:
         ordering = ["id"]
         verbose_name = "Produto"
+
     def __str__(self):
         return self.nome
+
     @property
     def atributos(self):
         # A lista simplifica a repetição das barras no template.

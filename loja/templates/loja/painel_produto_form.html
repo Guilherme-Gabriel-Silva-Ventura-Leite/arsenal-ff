@@ -109,6 +109,16 @@
           </label>
         </div>
 
+        <div class="ff-form-group-title">4. VISIBILIDADE NA VITRINE</div>
+        <label class="ff-checkbox-box" for="{{ form.destaque.id_for_label }}">
+          {{ form.destaque }}
+          <div>
+            <strong>ARMA EM DESTAQUE</strong>
+            <span>Exibe este equipamento no banner principal e na seção de destaques da página inicial.</span>
+          </div>
+          {{ form.destaque.errors }}
+        </label>
+
         <div class="ff-form-footer">
           <a href="{% url 'loja:painel_produtos' %}" class="btn btn-tactical">Cancelar</a>
           <button type="submit" class="btn btn-purchase">
@@ -228,6 +238,44 @@
     padding: 0;
     color: #FCA5A5;
     font-size: 0.76rem;
+  }
+
+  .ff-checkbox-box {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    border-radius: 8px;
+    background: #070B14;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    cursor: pointer;
+    transition: border-color 0.2s ease;
+  }
+
+  .ff-checkbox-box:hover {
+    border-color: #FF9F1C;
+  }
+
+  .ff-checkbox-box input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    accent-color: #FF9F1C;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .ff-checkbox-box strong {
+    display: block;
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    color: #FFFFFF;
+    margin-bottom: 2px;
+  }
+
+  .ff-checkbox-box span {
+    display: block;
+    font-size: 0.82rem;
+    color: #94A3B8;
   }
 
   .ff-form-footer {

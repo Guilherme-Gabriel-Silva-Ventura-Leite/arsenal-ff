@@ -334,7 +334,7 @@
     color: #FFFFFF;
   }
 
-  /* 9. Hero: rotação por categoria, partículas, mira girando e card limpo */
+  /* 9. Hero: rotação dinâmica dos destaques, partículas, mira girando e card limpo */
   .hero {
     position: relative;
     overflow: hidden;
@@ -447,6 +447,7 @@
     display: flex;
     align-items: center;
     gap: 6px;
+    flex-wrap: wrap;
   }
 
   .hero-rotator-dot {
@@ -1065,7 +1066,6 @@
               e.preventDefault();
 
               if (selectOrdem.value !== "padrao") {
-                // Mantém a ordenação escolhida e filtra pela categoria clicada (ou limpa se clicar nela de novo)
                 if (secaoIdFiltrada === targetId) {
                   categoriaFiltrada = "";
                   secaoIdFiltrada = "";
@@ -1235,7 +1235,7 @@
         });
       }
 
-      // 10. Alternância automática no Hero mudando arma E categoria a cada troca
+      // 10. Alternância automática no Hero usando exatamente as armas marcadas como destaque
       const hero = document.querySelector(".hero");
       const heroBg = document.querySelector(".hero-background");
       const heroFeatured = document.querySelector(".hero-featured");
@@ -1255,35 +1255,17 @@
           BRANCA: "ARMAS BRANCAS · CORPO A COR"
         };
 
-        const strongInicial = heroFeatured.querySelector("strong");
-        const precoInicialSpan = strongInicial ? strongInicial.querySelector("span") : null;
-        const precoInicial = precoInicialSpan ? precoInicialSpan.textContent.trim() : "";
-        const nomeInicial = strongInicial && strongInicial.firstChild
-          ? strongInicial.firstChild.textContent.trim()
-          : "AK47";
-
-        const armasHero = [
-          {
-            nome: nomeInicial,
-            categoria: "AR",
-            preco: precoInicial,
-            slogan: slogansPorCategoria.AR,
-            imagem: heroBg.getAttribute("src"),
-            url: heroFeatured.getAttribute("href"),
-            isPrincipal: true
-          }
-        ];
-
-        const categoriasJaAdicionadas = new Set(["AR"]);
+        const armasHero = [];
+        const urlsJaAdicionadas = new Set();
 
         document.querySelectorAll(".featured-grid .weapon-card").forEach((card) => {
+          const url = card.getAttribute("href") || "";
+          if (!url || urlsJaAdicionadas.has(url)) return;
+
           const nomeCard = card.querySelector("h3") ? card.querySelector("h3").textContent.trim() : "";
           const cat = card.querySelector(".weapon-category")
             ? card.querySelector(".weapon-category").textContent.trim().toUpperCase()
-            : "";
-
-          if (!nomeCard || !cat || categoriasJaAdicionadas.has(cat)) return;
-
+            : "AR";
           const tipo = card.querySelector(".weapon-type")
             ? card.querySelector(".weapon-type").textContent.trim().toUpperCase()
             : cat;
@@ -1291,10 +1273,9 @@
             ? card.querySelector(".weapon-card-bottom strong").textContent.trim()
             : "";
           const img = card.querySelector("img") ? card.querySelector("img").getAttribute("src") : "";
-          const url = card.getAttribute("href") || "#";
 
-          if (img) {
-            categoriasJaAdicionadas.add(cat);
+          if (nomeCard && img) {
+            urlsJaAdicionadas.add(url);
             armasHero.push({
               nome: nomeCard,
               categoria: cat,
@@ -1302,11 +1283,36 @@
               slogan: slogansPorCategoria[cat] || tipo,
               imagem: img,
               url: url,
-              isPrincipal: false
+              isPrincipal: nomeCard.toUpperCase() === "AK47"
             });
           }
         });
 
+        if (armasHero.length === 0) {
+          const strongInicial = heroFeatured.querySelector("strong");
+          const precoInicialSpan = strongInicial ? strongInicial.querySelector("span") : null;
+          const precoInicial = precoInicialSpan ? precoInicialSpan.textContent.trim() : "";
+          const nomeInicial = strongInicial && strongInicial.firstChild
+            ? strongInicial.firstChild.textContent.trim()
+            : "ARSENAL FF";
+
+          armasHero.push({
+            nome: nomeInicial,
+            categoria: "AR",
+            preco: precoInicial,
+            slogan: slogansPorCategoria.AR,
+            imagem: heroBg.getAttribute("src"),
+            url: heroFeatured.getAttribute("href") || "#",
+            isPrincipal: true
+          });
+        }
+
+        heroBg.src = armasHero[0].imagem;
+        heroBg.classList.toggle("is-alt-weapon", !armasHero[0].isPrincipal);
+        heroFeatured.setAttribute("href", armasHero[0].url);
+        if (heroBtnDestaque) {
+          heroBtnDestaque.setAttribute("href", armasHero[0].url);
+        }
         heroFeatured.innerHTML = `<span><small><span class="hero-cat-pill">${armasHero[0].categoria}</span>${armasHero[0].slogan}</small><strong>${armasHero[0].nome} <span>${armasHero[0].preco}</span></strong></span>↗`;
 
         if (armasHero.length > 1) {
@@ -1325,7 +1331,7 @@
             btnPrev.type = "button";
             btnPrev.className = "hero-rotator-arrow";
             btnPrev.textContent = "‹";
-            btnPrev.title = "Categoria anterior";
+            btnPrev.title = "Arma anterior";
             btnPrev.addEventListener("click", () => {
               indiceAtual = (indiceAtual - 1 + armasHero.length) % armasHero.length;
               aplicarArmaHero(indiceAtual);
@@ -1354,7 +1360,7 @@
             btnNext.type = "button";
             btnNext.className = "hero-rotator-arrow";
             btnNext.textContent = "›";
-            btnNext.title = "Próxima categoria";
+            btnNext.title = "Próxima arma";
             btnNext.addEventListener("click", () => {
               indiceAtual = (indiceAtual + 1) % armasHero.length;
               aplicarArmaHero(indiceAtual);
@@ -1809,6 +1815,7 @@
       });
     }
   })();
+</script>
 
 </body>
 </html>
